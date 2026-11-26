@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เข้าสู่ระบบผู้ดูแล - Safe Route-AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Noto Sans Thai', 'Segoe UI', Tahoma, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            background: #f4f6f9;
+        }
+
+        .brand-panel {
+            flex: 1;
+            background: linear-gradient(160deg, #0b2239 0%, #123a5c 100%);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 48px;
+        }
+        .brand-panel img {
+            width: 88px;
+            height: 88px;
+            object-fit: contain;
+            margin-bottom: 20px;
+        }
+        .brand-panel h1 { margin: 0 0 8px; font-size: 34px; }
+        .brand-panel .tagline {
+            margin: 0 0 32px;
+            font-size: 16px;
+            color: #b9d3e6;
+            max-width: 420px;
+        }
+        .brand-panel ul { list-style: none; padding: 0; margin: 0; }
+        .brand-panel li {
+            margin-bottom: 12px;
+            font-size: 15px;
+            color: #d9e8f2;
+            padding-left: 26px;
+            position: relative;
+        }
+        .brand-panel li::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 8px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #2bb5b0;
+        }
+        
+        .form-panel {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px;
+            background: #fff;
+        }
+        .login-box { width: 100%; max-width: 360px; }
+        .login-box h2 { margin: 0 0 6px; font-size: 26px; color: #0b2239; }
+        .login-box .sub { margin: 0 0 28px; color: #6b7a89; font-size: 14px; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #4a5a6a;
+            font-size: 14px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d5dde5;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #2bb5b0;
+            box-shadow: 0 0 0 3px rgba(43, 181, 176, 0.2);
+        }
+        .password-wrap { position: relative; }
+        .password-wrap input { padding-right: 64px; }
+        .toggle-pw {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #2bb5b0;
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+        }
+        .btn-login {
+            width: 100%;
+            padding: 13px;
+            margin-top: 6px;
+            background: #2bb5b0;
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn-login:hover { background: #239a96; }
+        .btn-login:disabled { opacity: 0.6; cursor: not-allowed; }
+        .error-msg {
+            margin-top: 14px;
+            min-height: 20px;
+            font-size: 14px;
+            color: #d64545;
+            text-align: center;
+        }
+
+        @media (max-width: 800px) {
+            .brand-panel { display: none; }
+            .form-panel { background: #f4f6f9; }
+        }
+    </style>
+</head>
+<body>
+    <section class="brand-panel">
+        <img src="../static/logo.png" alt="โลโก้โปรเจกต์" onerror="this.style.display='none'">
+        <h1>Safe Route-AI</h1>
+        <p class="tagline">ระบบแผนที่ประเมินความเสี่ยงอุบัติเหตุด้วย AI และแจ้งเตือนแบบเรียลไทม์</p>
+        <ul>
+            <li>ตรวจสอบและอนุมัติรายงานแจ้งเหตุ</li>
+            <li>จัดการข้อมูลจุดเสี่ยง</li>
+            <li>ติดตามสถิติและภาพรวมระบบ</li>
+        </ul>
+    </section>
+
+    <section class="form-panel">
+        <div class="login-box">
+            <h2>เข้าสู่ระบบผู้ดูแล</h2>
+            <p class="sub">สำหรับเจ้าหน้าที่ที่ได้รับสิทธิ์เท่านั้น</p>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">อีเมล</label>
+                    <input type="email" id="username" placeholder="กรอกอีเมลแอดมิน" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">รหัสผ่าน</label>
+                    <div class="password-wrap">
+                        <input type="password" id="password" placeholder="กรอกรหัสผ่าน" required>
+                        <button type="button" class="toggle-pw" id="togglePw">แสดง</button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-login" id="btnLogin">เข้าสู่ระบบ</button>
+                <div class="error-msg" id="errorMsg"></div>
+            </form>
+        </div>
+    </section>
+
+    <script>
+
+        const USE_MOCK = true;
+        const NEXT_PAGE = '';  // ใส่ชื่อไฟล์หน้าถัดไปตอนทำเสร็จ เช่น 'reports.html'
+
+        const form = document.getElementById('loginForm');
+        const btn = document.getElementById('btnLogin');
+        const errorMsg = document.getElementById('errorMsg');
+        const pw = document.getElementById('password');
+
+        document.getElementById('togglePw').addEventListener('click', (e) => {
+            const show = pw.type === 'password';
+            pw.type = show ? 'text' : 'password';
+            e.target.textContent = show ? 'ซ่อน' : 'แสดง';
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            errorMsg.style.color = '#d64545';
+            errorMsg.textContent = '';
+            btn.disabled = true;
+            btn.textContent = 'กำลังเข้าสู่ระบบ...';
+
+            const username = document.getElementById('username').value.trim();
+            const password = pw.value;
+
+            try {
+                let ok = false;
+                if (USE_MOCK) {
+                    await new Promise(r => setTimeout(r, 400));
+                    ok = username === 'admin@saferoute.test' && password === 'admin123';
+                } else {
+                    const res = await fetch('/admin/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email: username, password })
+                    });
+                    ok = res.ok;
+                    if (ok) {
+                        const data = await res.json();
+                        sessionStorage.setItem('adminToken', data.token);
+                    }
+                }
+
+                if (ok) {
+                    if (NEXT_PAGE) {
+                        window.location.href = NEXT_PAGE;
+                    } else {
+                        errorMsg.style.color = '#2a9d5c';
+                        errorMsg.textContent = 'เข้าสู่ระบบสำเร็จ (ยังไม่ได้ตั้งหน้าถัดไป)';
+                    }
+                } else {
+                    errorMsg.textContent = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
+                }
+            } catch (err) {
+                errorMsg.textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'เข้าสู่ระบบ';
+            }
+        });
+    </script>
+</body>
+</html>
