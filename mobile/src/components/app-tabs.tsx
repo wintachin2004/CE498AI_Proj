@@ -237,73 +237,87 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.45)',
+    backgroundColor: 'rgba(0,0,0,0.4)', // ปรับเงาดำด้านหลังให้ละมุนขึ้น
   },
   drawer: {
     width: '78%',
     maxWidth: 320,
     height: '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFFDF9', // พื้นหลัง Drawer ขาวนวลอบอุ่น คุมโทนเดียวกับทุกหน้า
     paddingTop: 55,
     paddingHorizontal: 20,
+    shadowColor: '#FF6F00',
+    shadowOffset: { width: 4, height: 0 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
     elevation: 10,
   },
   drawerHeader: {
-    backgroundColor: '#649fda',
-    padding: 22,
-    borderRadius: 14,
+    backgroundColor: '#FFF3E0', // พื้นหลังส่วนหัวโทนส้มเหลืองอ่อนละมุนตา
+    padding: 20,
+    borderRadius: 16,
     marginBottom: 20,
+    borderWidth: 1,
+    borderColor: '#FFE0B2',
   },
   drawerTitle: {
     fontSize: 21,
-    fontWeight: 'bold',
-    color: '#000000',
+    fontWeight: '800',
+    color: '#D32F2F', // สีแดงเข้มพรีเมียม โดดเด่น
+    letterSpacing: 0.3,
   },
   drawerSubtitle: {
-    color: '#000000',
+    color: '#78909C',
     fontSize: 13,
-    marginTop: 8,
+    marginTop: 6,
+    fontWeight: '500',
   },
   userStatus: {
-    color: '#173B65',
+    color: '#E65100', // สีส้มเข้มสำหรับสถานะผู้ใช้งาน
     fontSize: 13,
     marginTop: 15,
+    fontWeight: '600',
   },
   userInfo: {
     marginTop: 15,
   },
   userName: {
-    color: '#173B65',
+    color: '#4E342E', // สีน้ำตาลเข้ม อ่านง่ายสบายตา
     fontSize: 17,
     fontWeight: 'bold',
   },
   userEmail: {
-    color: '#173B65',
+    color: '#78909C',
     fontSize: 12,
     marginTop: 4,
   },
   menuItem: {
-    paddingVertical: 18,
+    paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: '#FFF3E0', // เส้นคั่นสีส้มจางๆ สะอาดตา ไม่แข็งทื่อ
   },
   menuText: {
-    fontSize: 16,
-    color: '#173B65',
+    fontSize: 15,
+    color: '#4E342E', // ปรับสีข้อความเมนูให้อ่านสบายตา
     fontWeight: '600',
   },
   logoutMenuText: {
-    color: '#DC2626',
+    color: '#D32F2F', // สีแดงเข้มสำหรับปุ่มออกจากระบบ สื่อถึงแอคชันสำคัญ
+    fontWeight: '700',
   },
   closeButton: {
-    marginTop: 25,
+    marginTop: 'auto', // ดันปุ่มปิดมาไว้ด้านล่างสุด (ถ้าโครงสร้างรองรับ) หรือใช้ตามระยะเดิม
+    marginBottom: 30,
     padding: 14,
-    backgroundColor: '#E8F1F8',
-    borderRadius: 10,
+    backgroundColor: '#FFF8E1', // พื้นหลังปุ่มปิดโทนเหลืองส้มอ่อน
+    borderRadius: 12,
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#FFE082',
   },
   closeText: {
-    color: '#173B65',
+    color: '#E65100', // ตัวหนังสือสีส้มเข้ม ตัดกับปุ่ม
     fontWeight: 'bold',
+    fontSize: 15,
   },
 });

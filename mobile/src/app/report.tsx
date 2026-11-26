@@ -19,7 +19,7 @@ import * as SecureStore from 'expo-secure-store';
 
 import { useAuth } from '@/contexts/auth-context';
 
-const API_URL = 'http://172.20.10.3:5000';
+const API_URL = 'http://172.20.10.2:5000';
 
 const CATEGORIES = [
   'รถชนรถ',

@@ -128,6 +128,7 @@ export default function TabTwoScreen() {
 const styles = StyleSheet.create({
   scrollView: {
     flex: 1,
+    backgroundColor: '#FFFDF9', // พื้นหลังขาวนวลอบอุ่น คุมโทนเดียวกับทุกหน้า
   },
   contentContainer: {
     flexDirection: 'row',
@@ -142,9 +143,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: Spacing.four,
     paddingVertical: Spacing.six,
+    backgroundColor: '#FFFBF5', // พื้นหลังส่วนหัวนวลตา เพิ่มมิติความสะอาด
+    borderBottomWidth: 1,
+    borderBottomColor: '#FFF3E0',
   },
   centerText: {
     textAlign: 'center',
+    color: '#D32F2F', // หัวข้อหลักใช้สีแดงเข้มพรีเมียม
+    fontWeight: '800',
+    letterSpacing: 0.3,
   },
   pressed: {
     opacity: 0.7,
@@ -157,6 +164,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: Spacing.one,
     alignItems: 'center',
+    backgroundColor: '#FF3D00', // ปุ่มลิงก์/ปุ่มกดเน้นด้วยสีส้มแดงสดใส สะดุดตา
+    shadowColor: '#FF3D00',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.25,
+    shadowRadius: 6,
+    elevation: 3,
   },
   sectionsWrapper: {
     gap: Spacing.five,
@@ -171,6 +184,8 @@ const styles = StyleSheet.create({
     aspectRatio: 296 / 171,
     borderRadius: Spacing.three,
     marginTop: Spacing.two,
+    borderWidth: 1,
+    borderColor: '#FFE0B2', // เพิ่มขอบสีส้มอ่อนให้รูปภาพดูละมุน สะอาดตา
   },
   imageReact: {
     width: 100,
