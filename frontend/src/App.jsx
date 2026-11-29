@@ -1,3 +1,5 @@
+import Login from './pages/Login'
+
 export default function App() {
-  return <div className="bg-blue-500 text-white p-4">Tailwind ใช้ได้</div>
+  return <Login />
 }
