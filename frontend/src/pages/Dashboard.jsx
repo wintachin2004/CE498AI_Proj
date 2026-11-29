@@ -1,0 +1,79 @@
+import { useState } from 'react'
+import { SEVERITY, REPORT_STATUS } from '../constants'
+import { mockReports } from '../data/mockReports'
+
+export default function Dashboard({ onLogout, initialReports = mockReports }) {
+  const [reports, setReports] = useState(initialReports)
+
+  const setStatus = (id, status) =>
+    setReports((prev) => prev.map((r) => (r.id === id ? { ...r, status } : r)))
+
+  const count = (status) => reports.filter((r) => r.status === status).length
+
+  return (
+    <div className="min-h-screen p-8 bg-slate-50">
+      <header className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-bold">แดชบอร์ดผู้ดูแลระบบ</h1>
+        <button onClick={onLogout} className="border rounded-lg px-4 py-2 bg-white">
+          ออกจากระบบ
+        </button>
+      </header>
+
+      <section className="grid grid-cols-3 gap-4 mb-6">
+        {Object.entries(REPORT_STATUS).map(([key, label]) => (
+          <div key={key} className="bg-white rounded-xl shadow p-4">
+            <p className="text-sm text-slate-500">{label}</p>
+            <p className="text-3xl font-bold">{count(key)}</p>
+          </div>
+        ))}
+      </section>
+
+      <section className="bg-white rounded-xl shadow overflow-x-auto">
+        <h2 className="text-lg font-bold p-4">รายงานเหตุที่รอตรวจสอบ</h2>
+        <table className="w-full text-left">
+          <thead className="bg-slate-100 text-sm">
+            <tr>
+              <th className="p-3">ชื่อเหตุ</th>
+              <th className="p-3">วันที่</th>
+              <th className="p-3">เวลา</th>
+              <th className="p-3">ความรุนแรง</th>
+              <th className="p-3">สถานะ</th>
+              <th className="p-3">การดำเนินการ</th>
+            </tr>
+          </thead>
+          <tbody>
+            {reports.map((r) => (
+              <tr key={r.id} className="border-t">
+                <td className="p-3">{r.name}</td>
+                <td className="p-3">{r.date}</td>
+                <td className="p-3">{r.time}</td>
+                <td className="p-3" style={{ color: SEVERITY[r.severity].color }}>
+                  {SEVERITY[r.severity].label}
+                </td>
+                <td className="p-3">{REPORT_STATUS[r.status]}</td>
+                <td className="p-3 space-x-2">
+                  {r.status === 'pending' && (
+                    <>
+                      <button
+                        onClick={() => setStatus(r.id, 'approved')}
+                        className="bg-green-600 text-white rounded px-3 py-1"
+                      >
+                        อนุมัติ
+                      </button>
+                      <button
+                        onClick={() => setStatus(r.id, 'rejected')}
+                        className="bg-red-600 text-white rounded px-3 py-1"
+                      >
+                        ปฏิเสธ
+                      </button>
+                    </>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    </div>
+  )
+}
