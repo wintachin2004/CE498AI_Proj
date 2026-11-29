@@ -1,16 +1,19 @@
-# React + Vite
+# เว็บแอดมิน (Frontend)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+ส่วนหน้าเว็บของโปรเจค การพัฒนาระบบแผนที่และเว็บประเมินความเสี่ยงอุบัติเหตุด้วย AI และแจ้งเตือนแบบเรียลไทม์
 
-Currently, two official plugins are available:
+## เครื่องมือที่ใช้
+- React + Vite
+- Tailwind CSS
+- Vitest + Testing Library (สำหรับเทส)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## วิธีรัน
+1. เข้าโฟลเดอร์นี้: cd frontend
+2. ติดตั้งแพ็กเกจ: npm install
+3. เปิดเว็บ: npm run dev แล้วเปิด http://localhost:5173
+4. รันเทส: npm test
+5. สร้างไฟล์สำหรับใช้งานจริง: npm run build
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## โครงสร้าง
+- src/pages/ หน้าต่างๆ ของเว็บ
+- src/ ไฟล์หลักและการตั้งค่าเทส
