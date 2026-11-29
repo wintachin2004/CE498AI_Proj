@@ -1,0 +1,32 @@
+export const mockReports = [
+  {
+    id: 1,
+    name: 'รถชนท้าย',
+    date: '2026-11-27',
+    time: '09:30',
+    severity: 'medium',
+    lat: 13.7563,
+    lng: 100.5018,
+    status: 'pending',
+  },
+  {
+    id: 2,
+    name: 'น้ำท่วมขังบนถนน',
+    date: '2026-11-27',
+    time: '10:45',
+    severity: 'low',
+    lat: 13.7650,
+    lng: 100.5380,
+    status: 'pending',
+  },
+  {
+    id: 3,
+    name: 'รถชนกันหลายคัน',
+    date: '2026-11-26',
+    time: '18:20',
+    severity: 'high',
+    lat: 13.7367,
+    lng: 100.5231,
+    status: 'approved',
+  },
+]
