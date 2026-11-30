@@ -12,7 +12,8 @@
 2. ติดตั้งแพ็กเกจ: npm install
 3. เปิดเว็บ: npm run dev แล้วเปิด http://localhost:5173
 4. รันเทส: npm test
-5. สร้างไฟล์สำหรับใช้งานจริง: npm run build
+   npm test -- --run
+6. สร้างไฟล์สำหรับใช้งานจริง: npm run build
 
 ## โครงสร้าง
 - src/pages/ หน้าต่างๆ ของเว็บ
