@@ -5,9 +5,11 @@ import { mockReports } from '../data/mockReports'
 export default function Dashboard({ onLogout, initialReports = mockReports }) {
   const [reports, setReports] = useState(initialReports)
   const [filter, setFilter] = useState('all')
+  const [selectedId, setSelectedId] = useState(null)
+  const selectedReport = reports.find((r) => r.id === selectedId)
+
   const visible =
     filter === 'all' ? reports : reports.filter((r) => r.status === filter)
-
 
   const setStatus = (id, status) =>
     setReports((prev) => prev.map((r) => (r.id === id ? { ...r, status } : r)))
@@ -65,9 +67,13 @@ export default function Dashboard({ onLogout, initialReports = mockReports }) {
               </tr>
               </thead>
           <tbody>
-
+            
             {visible.map((r) => (
-              <tr key={r.id} className="border-t">
+              <tr
+              key={r.id}
+              onClick={() => setSelectedId((prev) => (prev === r.id ? null : r.id))}
+              className="border-t cursor-pointer hover:bg-slate-50"
+              >
                 <td className="p-3">{r.name}</td>
                 <td className="p-3">{r.date}</td>
                 <td className="p-3">{r.time}</td>
@@ -79,13 +85,13 @@ export default function Dashboard({ onLogout, initialReports = mockReports }) {
                   {r.status === 'pending' && (
                     <>
                       <button
-                        onClick={() => setStatus(r.id, 'approved')}
+                        onClick={(e) => { e.stopPropagation(); setStatus(r.id, 'approved') }}
                         className="bg-green-600 text-white rounded px-3 py-1"
                       >
                         อนุมัติ
                       </button>
                       <button
-                        onClick={() => setStatus(r.id, 'rejected')}
+                        onClick={(e) => { e.stopPropagation(); setStatus(r.id, 'rejected') }}
                         className="bg-red-600 text-white rounded px-3 py-1"
                       >
                         ปฏิเสธ
@@ -97,6 +103,44 @@ export default function Dashboard({ onLogout, initialReports = mockReports }) {
             ))}
           </tbody>
         </table>
+
+        {selectedReport && (
+          <div className="border-t bg-slate-50 p-4 space-y-2">
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-base">
+                รายละเอียด: {selectedReport.name}
+              </h3>
+              <button
+                onClick={() => setSelectedId(null)}
+                className="text-sm text-slate-500 hover:text-slate-800"
+              >
+                ปิด ✕
+              </button>
+            </div>
+            <p className="text-sm">
+              <span className="font-semibold">สถานที่:</span>{' '}
+              {selectedReport.location_name || '-'}
+            </p>
+            <p className="text-sm">
+              <span className="font-semibold">พิกัด:</span>{' '}
+              {selectedReport.lat}, {selectedReport.lng}
+            </p>
+            <p className="text-sm">
+              <span className="font-semibold">รายละเอียดเหตุการณ์:</span>{' '}
+              {selectedReport.description || '-'}
+            </p>
+ 
+            {selectedReport.image_url && (
+              <div className="pt-2">
+                <img
+                  src={selectedReport.image_url}
+                  alt={selectedReport.name}
+                  className="max-h-60 rounded-lg border object-cover"
+                />
+              </div>
+            )}
+          </div>
+        )}
       </section>
     </div>
   )
