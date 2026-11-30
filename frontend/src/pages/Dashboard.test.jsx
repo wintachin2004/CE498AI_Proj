@@ -33,3 +33,13 @@ test('กดปฏิเสธแล้วสถานะเปลี่ยน�
 
   expect(within(row).getByText('ปฏิเสธ')).toBeInTheDocument()
 })
+
+test('กดปุ่มกรองรออนุมัติแล้วเห็นเฉพาะรายงานที่รออนุมัติ', async () => {
+  const user = userEvent.setup()
+  render(<Dashboard initialReports={fakeReports} />)
+
+  await user.click(screen.getByRole('button', { name: 'รออนุมัติ' }))
+
+  expect(screen.getByText('รถชนท้าย')).toBeInTheDocument()
+  expect(screen.queryByText('น้ำท่วมขัง')).not.toBeInTheDocument()
+})

@@ -4,6 +4,10 @@ import { mockReports } from '../data/mockReports'
 
 export default function Dashboard({ onLogout, initialReports = mockReports }) {
   const [reports, setReports] = useState(initialReports)
+  const [filter, setFilter] = useState('all')
+  const visible =
+    filter === 'all' ? reports : reports.filter((r) => r.status === filter)
+
 
   const setStatus = (id, status) =>
     setReports((prev) => prev.map((r) => (r.id === id ? { ...r, status } : r)))
@@ -30,19 +34,39 @@ export default function Dashboard({ onLogout, initialReports = mockReports }) {
 
       <section className="bg-white rounded-xl shadow overflow-x-auto">
         <h2 className="text-lg font-bold p-4">รายงานเหตุที่รอตรวจสอบ</h2>
-        <table className="w-full text-left">
-          <thead className="bg-slate-100 text-sm">
-            <tr>
-              <th className="p-3">ชื่อเหตุ</th>
-              <th className="p-3">วันที่</th>
-              <th className="p-3">เวลา</th>
-              <th className="p-3">ความรุนแรง</th>
-              <th className="p-3">สถานะ</th>
-              <th className="p-3">การดำเนินการ</th>
-            </tr>
-          </thead>
+      
+          <div className="flex gap-2 px-4 pb-3">
+            <button
+              onClick={() => setFilter('all')}
+              className={`rounded-full border px-3 py-1 text-sm ${filter === 'all' ? 'bg-[#0b2239] text-white' : 'bg-white'}`}
+            >
+              ทั้งหมด
+            </button>
+            {Object.entries(REPORT_STATUS).map(([key, label]) => (
+              <button
+                key={key}
+                onClick={() => setFilter(key)}
+                className={`rounded-full border px-3 py-1 text-sm ${filter === key ? 'bg-[#0b2239] text-white' : 'bg-white'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <table className="w-full text-left">
+            <thead className="bg-slate-100 text-sm">
+              <tr>
+                <th className="p-3">ชื่อเหตุ</th>
+                <th className="p-3">วันที่</th>
+                <th className="p-3">เวลา</th>
+                <th className="p-3">ความรุนแรง</th>
+                <th className="p-3">สถานะ</th>
+                <th className="p-3">การดำเนินการ</th>
+              </tr>
+              </thead>
           <tbody>
-            {reports.map((r) => (
+
+            {visible.map((r) => (
               <tr key={r.id} className="border-t">
                 <td className="p-3">{r.name}</td>
                 <td className="p-3">{r.date}</td>
