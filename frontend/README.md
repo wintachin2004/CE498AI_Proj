@@ -6,6 +6,10 @@
 - React + Vite
 - Tailwind CSS
 - Vitest + Testing Library (สำหรับเทส)
+- ## สิ่งที่เพิ่มในหน้า Dashboard
+- คลิกแถวในตารางเพื่อเปิดกล่องดูรายละเอียดเหตุการณ์ (สถานที่, พิกัด, รายละเอียดเหตุการณ์ ) พร้อมปุ่มปิด
+- ปรับปุ่ม "ปฏิเสธ" ให้เปลี่ยนสถานะเป็น rejected และใส่ e.stopPropagation()` กันการคลิกปุ่มไปกระทบแถว
+- เพิ่มเทสเปิด/ปิดกล่องรายละเอียดใน src/pages/Dashboard.test.jsx` และเติมข้อมูลรายละเอียดใน src/data/mockReports.js
 
 ## วิธีรัน
 1. เข้าโฟลเดอร์นี้: cd frontend
@@ -13,7 +17,7 @@
 3. เปิดเว็บ: npm run dev แล้วเปิด http://localhost:5173
 4. รันเทส: npm test
 5. สร้างไฟล์สำหรับใช้งานจริง: npm run build
-
 ## โครงสร้าง
-- src/pages/ หน้าต่างๆ ของเว็บ
+- src/pages/ หน้าต่างๆ ของเว็บ  และไฟล์เทสของแต่ละหน้า (Dashboard.jsx,Dashboard.test.jsx, ฯลฯ)
+- src/data/ ข้อมูลตัวอย่าง (mockReports.js)
 - src/ ไฟล์หลักและการตั้งค่าเทส
