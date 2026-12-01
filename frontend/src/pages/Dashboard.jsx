@@ -2,27 +2,28 @@ import { useState } from 'react'
 import { SEVERITY, REPORT_STATUS } from '../constants'
 import { mockReports } from '../data/mockReports'
 
-export default function Dashboard({ onLogout, initialReports = mockReports }) {
+const nowText = () => new Date().toLocaleString('sv-SE').slice(0, 16)
+
+export default function Dashboard({ initialReports = mockReports }) {
   const [reports, setReports] = useState(initialReports)
   const [filter, setFilter] = useState('all')
   const [selectedId, setSelectedId] = useState(null)
   const selectedReport = reports.find((r) => r.id === selectedId)
 
-  const visible =
-    filter === 'all' ? reports : reports.filter((r) => r.status === filter)
+  const visible = [
+    ...(filter === 'all' ? reports : reports.filter((r) => r.status === filter)),
+  ].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`))
 
   const setStatus = (id, status) =>
-    setReports((prev) => prev.map((r) => (r.id === id ? { ...r, status } : r)))
+    setReports((prev) => prev.map((r) => (r.id === id ? { ...r, status, approved_at: status === 'approved' ? nowText() : null } : r)))
+
 
   const count = (status) => reports.filter((r) => r.status === status).length
 
   return (
-    <div className="min-h-screen p-8 bg-slate-50">
+    <div>
       <header className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold">แดชบอร์ดผู้ดูแลระบบ</h1>
-        <button onClick={onLogout} className="border rounded-lg px-4 py-2 bg-white">
-          ออกจากระบบ
-        </button>
       </header>
 
       <section className="grid grid-cols-3 gap-4 mb-6">
@@ -35,7 +36,7 @@ export default function Dashboard({ onLogout, initialReports = mockReports }) {
       </section>
 
       <section className="bg-white rounded-xl shadow overflow-x-auto">
-        <h2 className="text-lg font-bold p-4">รายงานเหตุที่รอตรวจสอบ</h2>
+        <h2 className="text-lg font-bold p-4">รายงานเหตุ</h2>
       
           <div className="flex gap-2 px-4 pb-3">
             <button
@@ -63,6 +64,7 @@ export default function Dashboard({ onLogout, initialReports = mockReports }) {
                 <th className="p-3">เวลา</th>
                 <th className="p-3">ความรุนแรง</th>
                 <th className="p-3">สถานะ</th>
+                <th className="p-3">อนุมัติเมื่อ</th>
                 <th className="p-3">การดำเนินการ</th>
               </tr>
               </thead>
@@ -81,6 +83,7 @@ export default function Dashboard({ onLogout, initialReports = mockReports }) {
                   {SEVERITY[r.severity].label}
                 </td>
                 <td className="p-3">{REPORT_STATUS[r.status]}</td>
+                <td className="p-3">{r.approved_at || '-'}</td>
                 <td className="p-3 space-x-2">
                   {r.status === 'pending' && (
                     <>
@@ -129,16 +132,18 @@ export default function Dashboard({ onLogout, initialReports = mockReports }) {
               <span className="font-semibold">รายละเอียดเหตุการณ์:</span>{' '}
               {selectedReport.description || '-'}
             </p>
- 
-            {selectedReport.image_url && (
-              <div className="pt-2">
+
+            <div className="pt-2">
+              {selectedReport.image_url ? (
                 <img
                   src={selectedReport.image_url}
                   alt={selectedReport.name}
                   className="max-h-60 rounded-lg border object-cover"
                 />
-              </div>
-            )}
+              ) : (
+                <p className="text-sm text-slate-500">ไม่มีรูปภาพแนบ</p>
+              )}
+            </div>
           </div>
         )}
       </section>

@@ -10,7 +10,7 @@ export const mockReports = [
     status: 'pending',
     location_name: 'แยกราชดำเนินกลาง',
     description: 'รถเก๋งเบรกไม่ทันชนท้ายรถกระบะ เลนซ้ายชะลอตัว',
-    Image_url: null,
+    image_url: '/image.png',
   },
   {
     id: 2,
@@ -37,5 +37,6 @@ export const mockReports = [
     location_name: 'แยกสามย่าน',
     description: 'เฉี่ยวชน 3 คัน กีดขวาง 2 เลน การจราจรติดขัดสะสม',
     image_url: null,
+    approved_at: '2026-11-26 19:05',
   },
 ]
