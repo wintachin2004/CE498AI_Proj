@@ -39,4 +39,17 @@ export const mockReports = [
     image_url: null,
     approved_at: '2026-11-26 19:05',
   },
+    {
+    id: 4,
+    name: 'รถชนท้ายแยกราชดำเนิน',
+    date: '2026-11-27',
+    time: '09:38',
+    severity: 'medium',
+    lat: 13.7565,
+    lng: 100.5020,
+    status: 'pending',
+    location_name: 'แยกราชดำเนินกลาง',
+    description: 'รถชนท้ายบริเวณเดียวกับรายงานแรก',
+    image_url: null,
+  },
 ]

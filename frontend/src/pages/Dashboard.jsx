@@ -1,24 +1,48 @@
 import { useState } from 'react'
 import { SEVERITY, REPORT_STATUS } from '../constants'
 import { mockReports } from '../data/mockReports'
+import { findDuplicateIds } from '../utils/duplicates'
 
 const nowText = () => new Date().toLocaleString('sv-SE').slice(0, 16)
+const ADMIN_NAME = 'SARA ADMIN'
 
 export default function Dashboard({ initialReports = mockReports }) {
   const [reports, setReports] = useState(initialReports)
   const [filter, setFilter] = useState('all')
   const [selectedId, setSelectedId] = useState(null)
+  const [editingId, setEditingId] = useState(null)
+  const [form, setForm] = useState({ name: '', location_name: '', description: '' })
+
   const selectedReport = reports.find((r) => r.id === selectedId)
 
   const visible = [
     ...(filter === 'all' ? reports : reports.filter((r) => r.status === filter)),
   ].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`))
 
-  const setStatus = (id, status) =>
-    setReports((prev) => prev.map((r) => (r.id === id ? { ...r, status, approved_at: status === 'approved' ? nowText() : null } : r)))
+  const setStatus = (id, status) => {
+    setEditingId(null)
+    setReports((prev) =>
+      prev.map((r) =>
+        r.id === id
+          ? { ...r, status, approved_at: status === 'approved' ? nowText() : null, handled_by: ADMIN_NAME }
+          : r
+      )
+    )
+  }
 
+  const startEdit = (r) => {
+    setSelectedId(r.id)
+    setEditingId(r.id)
+    setForm({ name: r.name, location_name: r.location_name || '', description: r.description || '' })
+  }
 
+  const saveEdit = () => {
+    setReports((prev) => prev.map((r) => (r.id === editingId ? { ...r, ...form } : r)))
+    setEditingId(null)
+  }
   const count = (status) => reports.filter((r) => r.status === status).length
+
+  const duplicateIds = findDuplicateIds(reports)
 
   return (
     <div>
@@ -65,7 +89,9 @@ export default function Dashboard({ initialReports = mockReports }) {
                 <th className="p-3">ความรุนแรง</th>
                 <th className="p-3">สถานะ</th>
                 <th className="p-3">อนุมัติเมื่อ</th>
-                <th className="p-3">การดำเนินการ</th>
+                <th className="p-3">ดำเนินการโดย</th>
+                <th className="p-3">พิกัด</th>
+                <th className="p-3">ดำเนินการ</th>
               </tr>
               </thead>
           <tbody>
@@ -76,7 +102,12 @@ export default function Dashboard({ initialReports = mockReports }) {
               onClick={() => setSelectedId((prev) => (prev === r.id ? null : r.id))}
               className="border-t cursor-pointer hover:bg-slate-50"
               >
-                <td className="p-3">{r.name}</td>
+                <td className="p-3">
+                  {r.name}
+                  {duplicateIds.has(r.id) && (
+                    <span className="ml-2 rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-700">อาจซ้ำ</span>
+                  )}
+                </td>
                 <td className="p-3">{r.date}</td>
                 <td className="p-3">{r.time}</td>
                 <td className="p-3" style={{ color: SEVERITY[r.severity].color }}>
@@ -84,6 +115,8 @@ export default function Dashboard({ initialReports = mockReports }) {
                 </td>
                 <td className="p-3">{REPORT_STATUS[r.status]}</td>
                 <td className="p-3">{r.approved_at || '-'}</td>
+                <td className="p-3">{r.handled_by || '-'}</td>   
+                <td className="p-3 text-xs text-slate-500">{r.lat.toFixed(4)}, {r.lng.toFixed(4)}</td> 
                 <td className="p-3 space-x-2">
                   {r.status === 'pending' && (
                     <>
@@ -99,6 +132,12 @@ export default function Dashboard({ initialReports = mockReports }) {
                       >
                         ปฏิเสธ
                       </button>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); startEdit(r) }}
+                        className="bg-slate-600 text-white rounded px-3 py-1"
+                      >
+                        แก้ไข
+                     </button>
                     </>
                   )}
                 </td>
@@ -120,18 +159,49 @@ export default function Dashboard({ initialReports = mockReports }) {
                 ปิด ✕
               </button>
             </div>
-            <p className="text-sm">
-              <span className="font-semibold">สถานที่:</span>{' '}
-              {selectedReport.location_name || '-'}
-            </p>
-            <p className="text-sm">
-              <span className="font-semibold">พิกัด:</span>{' '}
-              {selectedReport.lat}, {selectedReport.lng}
-            </p>
-            <p className="text-sm">
-              <span className="font-semibold">รายละเอียดเหตุการณ์:</span>{' '}
-              {selectedReport.description || '-'}
-            </p>
+            
+            {editingId === selectedReport.id ? (
+              <div className="space-y-2">
+                <input
+                  className="w-full rounded border p-2 text-sm"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  placeholder="ชื่อเหตุ"
+                />
+                <input
+                  className="w-full rounded border p-2 text-sm"
+                  value={form.location_name}
+                  onChange={(e) => setForm({ ...form, location_name: e.target.value })}
+                  placeholder="สถานที่"
+                />
+                <textarea
+                  className="w-full rounded border p-2 text-sm"
+                  rows={3}
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                  placeholder="รายละเอียดเหตุการณ์"
+                />
+                <div className="space-x-2">
+                  <button onClick={saveEdit} className="bg-green-600 text-white rounded px-3 py-1 text-sm">บันทึก</button>
+                  <button onClick={() => setEditingId(null)} className="rounded border px-3 py-1 text-sm">ยกเลิก</button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <p className="text-sm">
+                  <span className="font-semibold">สถานที่:</span>{' '}
+                  {selectedReport.location_name || '-'}
+                </p>
+                <p className="text-sm">
+                  <span className="font-semibold">พิกัด:</span>{' '}
+                  {selectedReport.lat}, {selectedReport.lng}
+                </p>
+                <p className="text-sm">
+                  <span className="font-semibold">รายละเอียดเหตุการณ์:</span>{' '}
+                  {selectedReport.description || '-'}
+                </p>
+              </>
+            )}
 
             <div className="pt-2">
               {selectedReport.image_url ? (
