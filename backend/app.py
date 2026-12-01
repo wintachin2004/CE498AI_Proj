@@ -1,6 +1,8 @@
 import os
 import sys
 import re
+import requests
+from flask import jsonify, request
 from datetime import datetime
 
 import pandas as pd
@@ -187,6 +189,56 @@ def map_points():
     records = points.to_dict(orient="records")
 
     return jsonify(records)
+
+
+
+
+@app.route("/api/places/search")
+def search_places():
+    query = request.args.get("q", "").strip()
+
+    if len(query) < 2:
+        return jsonify([]), 200
+
+    try:
+        url = "https://nominatim.openstreetmap.org/search"
+
+        params = {
+            "q": query,
+            "format": "jsonv2",
+            "limit": 5,
+            "addressdetails": 1,
+            "accept-language": "th"
+        }
+
+        headers = {
+            "User-Agent": "DoAccident/1.0 (YOUR_CONTACT_EMAIL)"
+        }
+
+        response = requests.get(
+            url,
+            params=params,
+            headers=headers,
+            timeout=15
+        )
+
+        if response.status_code != 200:
+            print("Nominatim error:", response.status_code)
+            print(response.text[:1000])
+
+            return jsonify({
+                "error": "Place search service unavailable"
+            }), response.status_code
+
+        return jsonify(response.json())
+
+    except requests.RequestException as error:
+        print("Place search exception:", error)
+
+        return jsonify({
+            "error": "Cannot connect to place search service"
+        }), 502
+
 
 
 #Chat Bot

@@ -1,3 +1,4 @@
+
 {
   "expo": {
     "name": "mobile",
@@ -17,6 +18,10 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ],
       "predictiveBackGestureEnabled": false
     },
     "web": {
@@ -26,6 +31,22 @@
     "plugins": [
       "expo-router",
       [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ],
+
+      [
+    "expo-location",
+    {
+      "locationWhenInUsePermission": "Allow mobile to access your location."
+    }
+  ],
+      [
+        
         "expo-splash-screen",
         {
           "backgroundColor": "#208AEF",

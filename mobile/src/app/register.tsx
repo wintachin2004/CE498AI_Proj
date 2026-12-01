@@ -14,7 +14,7 @@ import {
 import { useRouter } from 'expo-router';
 
 // ต้องใช้ IP เดียวกับหน้า login
-const API_URL = 'http://172.20.10.3:5000';
+const API_URL =  "http://10.0.2.2:5000";
 
 export default function RegisterScreen() {
   const router = useRouter();
@@ -160,7 +160,7 @@ export default function RegisterScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F4F7FB',
+    backgroundColor: '#FFFDF9', // พื้นหลังขาวนวลอบอุ่น (Off-white) สะอาดตา
   },
   content: {
     flexGrow: 1,
@@ -171,49 +171,77 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 30,
   },
+  logoContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 24,
+    backgroundColor: '#FFF1EE', // พื้นหลังโลโก้โทนส้มแดงอ่อนๆ
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+    shadowColor: '#E65100',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    elevation: 4,
+  },
   logo: {
-    fontSize: 56,
-    marginBottom: 12,
+    fontSize: 40,
   },
   title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#173B65',
+    fontSize: 30,
+    fontWeight: '800',
+    color: '#D32F2F', // สีแดงเข้มพรีเมียม หรูหราและเด่นชัด
+    letterSpacing: 0.5,
   },
   subtitle: {
     fontSize: 14,
-    color: '#64748B',
+    color: '#78909C',
+    textAlign: 'center',
     marginTop: 8,
   },
   form: {
     backgroundColor: '#FFFFFF',
     padding: 24,
-    borderRadius: 18,
-    elevation: 3,
+    borderRadius: 24,
+    // เงากล่องนุ่มนวล (Soft Shadow)
+    shadowColor: '#FF6F00',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    elevation: 5,
+    borderWidth: 1,
+    borderColor: '#FFF3E0', // ขอบสีส้มอ่อนเพิ่มมิติความสะอาด
   },
   label: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#334155',
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#4E342E', // สีน้ำตาลเข้มตัดกับพื้นขาว อ่านง่ายสบายตา
     marginBottom: 8,
   },
   input: {
-    height: 48,
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    borderRadius: 10,
-    paddingHorizontal: 14,
+    height: 52,
+    borderWidth: 1.5,
+    borderColor: '#FFE0B2', // ขอบช่องกรอกสีส้มเหลืองอ่อน
+    borderRadius: 12,
+    paddingHorizontal: 16,
     fontSize: 16,
-    marginBottom: 16,
-    backgroundColor: '#FFFFFF',
+    marginBottom: 18,
+    backgroundColor: '#FFFBF5', // สีพื้นหลังช่องกรอกนุ่มนวล
+    color: '#212121',
   },
   registerButton: {
-    height: 52,
-    backgroundColor: '#1769AA',
-    borderRadius: 10,
+    height: 54,
+    backgroundColor: '#FF3D00', // ปุ่มสีส้มแดงสดใส สะดุดตา น่ากด
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 8,
+    shadowColor: '#FF3D00',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 6,
   },
   disabledButton: {
     opacity: 0.6,
@@ -222,17 +250,20 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 17,
     fontWeight: 'bold',
+    letterSpacing: 0.5,
   },
   footer: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: 24,
+    marginTop: 28,
   },
   footerText: {
-    color: '#64748B',
+    color: '#78909C',
+    fontSize: 14,
   },
   link: {
-    color: '#1769AA',
+    color: '#F57C00', // สีส้มทองเด่นชัด สำหรับลิงก์สลับไปหน้า Login
     fontWeight: 'bold',
+    fontSize: 14,
   },
 });
