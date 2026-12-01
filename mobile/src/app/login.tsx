@@ -17,7 +17,7 @@ import * as SecureStore from 'expo-secure-store';
 import { useAuth } from '@/contexts/auth-context';
 
 // เปลี่ยน IP ให้ตรงกับเครื่องที่รัน Backend
-const API_URL = 'http://172.20.10.2:5000';
+const API_URL =  "http://10.0.2.2:5000";
 
 export default function LoginScreen() {
   const router = useRouter();

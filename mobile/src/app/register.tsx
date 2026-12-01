@@ -14,7 +14,7 @@ import {
 import { useRouter } from 'expo-router';
 
 // ต้องใช้ IP เดียวกับหน้า login
-const API_URL = 'http://172.20.10.2:5000';
+const API_URL =  "http://10.0.2.2:5000";
 
 export default function RegisterScreen() {
   const router = useRouter();

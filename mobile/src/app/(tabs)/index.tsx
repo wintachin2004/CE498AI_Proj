@@ -1,5 +1,11 @@
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+
 import {
   View,
   Text,
@@ -11,6 +17,7 @@ import {
   Keyboard,
   Platform,
 } from "react-native";
+
 import { SafeAreaView } from "react-native-safe-area-context";
 import { WebView, WebViewMessageEvent } from "react-native-webview";
 import * as Location from "expo-location";
@@ -57,17 +64,9 @@ const BANGKOK: GPSPosition = {
    BACKEND CONFIGURATION
    ===================================================== */
 
-// เปลี่ยน IP ให้ตรงกับ IPv4 ของคอมพิวเตอร์ที่รัน Flask
-// ตรวจสอบได้ด้วยคำสั่ง ipconfig บน Windows
-
 const LAN_API_URLS = [
-  "http://172.20.10.2:5000",
-  "http://172.20.10.3:5000",
+  "http://10.0.2.2:5000",
 ];
-
-// Android Emulator ใช้ 10.0.2.2
-// iOS Simulator บน Mac ใช้ localhost
-// iPhone จริงจะลอง localhost ก่อน แล้วจึงลอง LAN IP
 
 const API_BASE_URLS =
   Platform.OS === "android"
@@ -80,19 +79,10 @@ const API_BASE_URLS =
         ...LAN_API_URLS,
       ];
 
-// จำ URL ที่เชื่อมต่อสำเร็จ
 let ACTIVE_API_BASE_URL: string | null = null;
 
-// ระยะเวลารอแต่ละ URL (มิลลิวินาที)
 const API_TIMEOUT = 7000;
 
-/**
- * เรียก Flask Backend โดยลอง URL สำรองอัตโนมัติ
- *
- * - ใช้ URL ที่เคยเชื่อมต่อสำเร็จก่อน
- * - ถ้าเชื่อมต่อไม่ได้ จะลอง URL ถัดไป
- * - ถ้าได้ HTTP response กลับมา จะถือว่าเชื่อมต่อถึง Server แล้ว
- */
 async function requestBackend(
   path: string,
   options: RequestInit = {},
@@ -125,6 +115,7 @@ async function requestBackend(
         (_, reject) => {
           timeout = setTimeout(() => {
             controller.abort();
+
             reject(
               new Error(`Request timeout (${timeoutMs} ms)`)
             );
@@ -144,6 +135,7 @@ async function requestBackend(
       console.log("[Backend] Connected:", baseURL);
 
       return response;
+
     } catch (error) {
       if (timeout) clearTimeout(timeout);
 
@@ -167,14 +159,65 @@ async function requestBackend(
   );
 }
 
+/* =====================================================
+   GPS HELPER
+   ===================================================== */
+
+const GPS_TIMEOUT = 20000;
+
+function getCurrentGPSPosition(): Promise<Location.LocationObject> {
+  return new Promise((resolve, reject) => {
+    let finished = false;
+
+    const timeout = setTimeout(() => {
+      if (finished) return;
+
+      finished = true;
+
+      reject(
+        new Error(
+          "หมดเวลารอ GPS 20 วินาที กรุณาตั้ง Location ใน Emulator"
+        )
+      );
+    }, GPS_TIMEOUT);
+
+    Location.getCurrentPositionAsync({
+      accuracy: Location.Accuracy.High,
+      mayShowUserSettingsDialog: true,
+    })
+      .then((location) => {
+        if (finished) return;
+
+        finished = true;
+        clearTimeout(timeout);
+
+        resolve(location);
+      })
+      .catch((error) => {
+        if (finished) return;
+
+        finished = true;
+        clearTimeout(timeout);
+
+        reject(error);
+      });
+  });
+}
+
+/* =====================================================
+   MAP HTML
+   ===================================================== */
+
 const MAP_HTML = `
 <!DOCTYPE html>
 <html>
 <head>
   <meta name="viewport"
     content="width=device-width, initial-scale=1, maximum-scale=1">
+
   <link rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
   <style>
     html, body, #map {
       margin: 0;
@@ -188,10 +231,12 @@ const MAP_HTML = `
     }
   </style>
 </head>
+
 <body>
   <div id="map"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
   <script>
     const map = L.map('map').setView(
       [${BANGKOK.latitude}, ${BANGKOK.longitude}], 13
@@ -225,7 +270,6 @@ const MAP_HTML = `
       });
     }
 
-    // จุดอุบัติเหตุย้อนหลัง
     window.setAccidentPoints = function(points) {
       accidentLayer.clearLayers();
 
@@ -240,9 +284,7 @@ const MAP_HTML = `
           !Number.isFinite(lon) ||
           lat < -90 || lat > 90 ||
           lon < -180 || lon > 180
-        ) {
-          return;
-        }
+        ) return;
 
         const province = escapeHTML(
           item.province || "ไม่ระบุจังหวัด"
@@ -284,7 +326,6 @@ const MAP_HTML = `
       );
     };
 
-    // จุดอุบัติเหตุที่ผู้ใช้แจ้ง
     window.setReportedAccidents = function(points) {
       reportedAccidentLayer.clearLayers();
 
@@ -299,9 +340,7 @@ const MAP_HTML = `
           !Number.isFinite(lon) ||
           lat < -90 || lat > 90 ||
           lon < -180 || lon > 180
-        ) {
-          return;
-        }
+        ) return;
 
         const category = escapeHTML(
           item.category || "ไม่ระบุประเภท"
@@ -349,7 +388,6 @@ const MAP_HTML = `
       );
     };
 
-    // GPS
     window.setGPS = function(lat, lon) {
       const point = [lat, lon];
 
@@ -364,11 +402,8 @@ const MAP_HTML = `
       map.setView(point, 15);
     };
 
-    // เส้นทาง
     window.drawRoute = function(latlngs, destLat, destLon) {
-      if (routeLayer) {
-        map.removeLayer(routeLayer);
-      }
+      if (routeLayer) map.removeLayer(routeLayer);
 
       if (destinationMarker) {
         map.removeLayer(destinationMarker);
@@ -403,36 +438,67 @@ const MAP_HTML = `
 </html>
 `;
 
+/* =====================================================
+   MAIN SCREEN
+   ===================================================== */
+
 export default function HomeScreen() {
   const webViewRef = useRef<WebView>(null);
+
   const lastSearchAt = useRef(0);
+
   const searchCache = useRef<Record<string, SearchResult[]>>({});
+
   const pendingAccidents = useRef<AccidentPoint[]>([]);
-  const pendingReportedAccidents = useRef<ReportedAccidentPoint[]>([]);
+
+  const pendingReportedAccidents =
+    useRef<ReportedAccidentPoint[]>([]);
+
   const mapReadyRef = useRef(false);
 
+  const gpsRunningRef = useRef(false);
+
+  const positionRef = useRef<GPSPosition | null>(null);
+
   const [position, setPosition] = useState<GPSPosition | null>(null);
+
   const [mapLoaded, setMapLoaded] = useState(false);
+
   const [loadingGPS, setLoadingGPS] = useState(false);
+
   const [searching, setSearching] = useState(false);
+
   const [routing, setRouting] = useState(false);
+
   const [loadingAccidents, setLoadingAccidents] = useState(false);
-  const [loadingReportedAccidents, setLoadingReportedAccidents] = useState(false);
+
+  const [loadingReportedAccidents, setLoadingReportedAccidents] =
+    useState(false);
 
   const [query, setQuery] = useState("");
+
   const [results, setResults] = useState<SearchResult[]>([]);
+
   const [selected, setSelected] = useState<SearchResult | null>(null);
+
   const [message, setMessage] = useState("");
 
   const [accidentMessage, setAccidentMessage] = useState("");
+
   const [accidentCount, setAccidentCount] = useState<number | null>(null);
 
-  const [reportedAccidentMessage, setReportedAccidentMessage] = useState("");
-  const [reportedAccidentCount, setReportedAccidentCount] = useState<number | null>(null);
+  const [reportedAccidentMessage, setReportedAccidentMessage] =
+    useState("");
+
+  const [reportedAccidentCount, setReportedAccidentCount] =
+    useState<number | null>(null);
 
   const [routeInfo, setRouteInfo] = useState<RouteInfo | null>(null);
 
-  // ส่ง JavaScript ไปยัง Leaflet ใน WebView
+  /* =====================================================
+     MAP FUNCTIONS
+     ===================================================== */
+
   const sendToMap = useCallback((script: string) => {
     webViewRef.current?.injectJavaScript(`${script}; true;`);
   }, []);
@@ -467,7 +533,128 @@ export default function HomeScreen() {
     );
   }, [sendToMap]);
 
-  // โหลดข้อมูลอุบัติเหตุย้อนหลัง
+  /* =====================================================
+     GPS FUNCTION
+     ===================================================== */
+
+  const getGPS = useCallback(async () => {
+    if (gpsRunningRef.current) {
+      console.log("[GPS] Already running");
+      return;
+    }
+
+    gpsRunningRef.current = true;
+    setLoadingGPS(true);
+
+    try {
+      setMessage("กำลังตรวจสอบ GPS...");
+
+      console.log("[GPS] Checking location services");
+
+      const servicesEnabled =
+        await Location.hasServicesEnabledAsync();
+
+      console.log("[GPS] Services enabled:", servicesEnabled);
+
+      if (!servicesEnabled) {
+        throw new Error(
+          "กรุณาเปิด Location Services ใน Emulator"
+        );
+      }
+
+      console.log("[GPS] Requesting permission");
+
+      const permission =
+        await Location.requestForegroundPermissionsAsync();
+
+      console.log("[GPS] Permission:", permission.status);
+
+      if (permission.status !== "granted") {
+        throw new Error(
+          "ไม่ได้รับอนุญาต GPS กรุณาเปิด Location Permission"
+        );
+      }
+
+      let location: Location.LocationObject | null = null;
+
+      // ลองตำแหน่งล่าสุดก่อน
+      try {
+        location = await Location.getLastKnownPositionAsync({
+          maxAge: 5 * 60 * 1000,
+          requiredAccuracy: 1000,
+        });
+
+        console.log(
+          "[GPS] Last known:",
+          location?.coords ?? null
+        );
+      } catch (error) {
+        console.warn("[GPS] Last known error:", error);
+      }
+
+      // ถ้าไม่มีตำแหน่งล่าสุด ให้ขอ GPS ปัจจุบัน
+      if (!location) {
+        setMessage("กำลังค้นหาตำแหน่งปัจจุบัน...");
+
+        console.log("[GPS] Requesting current position");
+
+        location = await getCurrentGPSPosition();
+      }
+
+      if (!location) {
+        throw new Error("ไม่พบตำแหน่ง GPS");
+      }
+
+      const p: GPSPosition = {
+        latitude: location.coords.latitude,
+        longitude: location.coords.longitude,
+      };
+
+      if (
+        !Number.isFinite(p.latitude) ||
+        !Number.isFinite(p.longitude) ||
+        p.latitude < -90 ||
+        p.latitude > 90 ||
+        p.longitude < -180 ||
+        p.longitude > 180
+      ) {
+        throw new Error("พิกัด GPS ไม่ถูกต้อง");
+      }
+
+      // บันทึกพิกัด
+      positionRef.current = p;
+
+      setPosition(p);
+
+      // ส่งไปยังแผนที่
+      if (mapReadyRef.current) {
+        sendGPS(p);
+      }
+
+      setMessage("รับตำแหน่ง GPS สำเร็จ");
+
+      console.log("[GPS] SUCCESS:", p);
+
+    } catch (error) {
+      console.error("[GPS] FAILED:", error);
+
+      const detail =
+        error instanceof Error
+          ? error.message
+          : String(error);
+
+      setMessage(`อ่าน GPS ไม่สำเร็จ: ${detail}`);
+
+    } finally {
+      gpsRunningRef.current = false;
+      setLoadingGPS(false);
+    }
+  }, [sendGPS]);
+
+  /* =====================================================
+     LOAD ACCIDENTS
+     ===================================================== */
+
   const loadAccidents = useCallback(async () => {
     if (!mapReadyRef.current) {
       setAccidentMessage("กำลังรอแผนที่พร้อมใช้งาน");
@@ -481,9 +668,10 @@ export default function HomeScreen() {
       const response = await requestBackend("/api/map_points");
 
       if (!response.ok) {
-        const errorBody = await response.text();
+        const body = await response.text();
+
         throw new Error(
-          `Backend HTTP ${response.status}: ${errorBody.slice(0, 200)}`
+          `Backend HTTP ${response.status}: ${body.slice(0, 200)}`
         );
       }
 
@@ -501,9 +689,7 @@ export default function HomeScreen() {
           item?.lon === null ||
           item?.lon === undefined ||
           item?.lon === ""
-        ) {
-          return false;
-        }
+        ) return false;
 
         const lat = Number(item.lat);
         const lon = Number(item.lon);
@@ -511,32 +697,37 @@ export default function HomeScreen() {
         return (
           Number.isFinite(lat) &&
           Number.isFinite(lon) &&
-          lat >= -90 &&
-          lat <= 90 &&
-          lon >= -180 &&
-          lon <= 180
+          lat >= -90 && lat <= 90 &&
+          lon >= -180 && lon <= 180
         );
       });
 
       pendingAccidents.current = validPoints;
+
       sendAccidentsToMap();
 
       setAccidentMessage(
         `โหลดข้อมูลสำเร็จ ${validPoints.length.toLocaleString()} จุด (ข้อมูลย้อนหลัง)`
       );
+
     } catch (error) {
       console.error("[Accidents] Request failed:", error);
 
-      const detail =
-        error instanceof Error ? error.message : String(error);
+      setAccidentMessage(
+        `โหลดข้อมูลย้อนหลังไม่สำเร็จ: ${
+          error instanceof Error ? error.message : String(error)
+        }`
+      );
 
-      setAccidentMessage(`โหลดข้อมูลย้อนหลังไม่สำเร็จ: ${detail}`);
     } finally {
       setLoadingAccidents(false);
     }
   }, [sendAccidentsToMap]);
 
-  // โหลดรายงานอุบัติเหตุจากผู้ใช้
+  /* =====================================================
+     LOAD REPORTED ACCIDENTS
+     ===================================================== */
+
   const loadReportedAccidents = useCallback(async () => {
     if (!mapReadyRef.current) {
       setReportedAccidentMessage("กำลังรอแผนที่พร้อมใช้งาน");
@@ -544,15 +735,19 @@ export default function HomeScreen() {
     }
 
     setLoadingReportedAccidents(true);
+
     setReportedAccidentMessage("กำลังโหลดรายงานจากผู้ใช้...");
 
     try {
-      const response = await requestBackend("/api/accidents/reports");
+      const response = await requestBackend(
+        "/api/accidents/reports"
+      );
 
       if (!response.ok) {
-        const errorBody = await response.text();
+        const body = await response.text();
+
         throw new Error(
-          `Backend HTTP ${response.status}: ${errorBody.slice(0, 200)}`
+          `Backend HTTP ${response.status}: ${body.slice(0, 200)}`
         );
       }
 
@@ -571,9 +766,7 @@ export default function HomeScreen() {
             item?.longitude === null ||
             item?.longitude === undefined ||
             item?.longitude === ""
-          ) {
-            return false;
-          }
+          ) return false;
 
           const lat = Number(item.latitude);
           const lon = Number(item.longitude);
@@ -581,10 +774,8 @@ export default function HomeScreen() {
           return (
             Number.isFinite(lat) &&
             Number.isFinite(lon) &&
-            lat >= -90 &&
-            lat <= 90 &&
-            lon >= -180 &&
-            lon <= 180
+            lat >= -90 && lat <= 90 &&
+            lon >= -180 && lon <= 180
           );
         })
         .map((item: any) => ({
@@ -599,194 +790,53 @@ export default function HomeScreen() {
         }));
 
       pendingReportedAccidents.current = validReports;
+
       sendReportedAccidentsToMap();
 
       setReportedAccidentMessage(
         `โหลดรายงานสำเร็จ ${validReports.length.toLocaleString()} รายการ`
       );
+
     } catch (error) {
       console.error("[Reported Accidents] Request failed:", error);
 
-      const detail =
-        error instanceof Error ? error.message : String(error);
+      setReportedAccidentMessage(
+        `โหลดรายงานไม่สำเร็จ: ${
+          error instanceof Error ? error.message : String(error)
+        }`
+      );
 
-      setReportedAccidentMessage(`โหลดรายงานไม่สำเร็จ: ${detail}`);
     } finally {
       setLoadingReportedAccidents(false);
     }
   }, [sendReportedAccidentsToMap]);
 
- 
-// อ่านตำแหน่ง GPS
-async function getGPS() {
-  try {
-    setLoadingGPS(true);
-    setMessage("กำลังตรวจสอบตำแหน่ง GPS...");
+  /* =====================================================
+     AUTO GPS
+     ===================================================== */
 
-    // 1. ตรวจสอบว่าเปิด Location Services หรือไม่
-    const servicesEnabled =
-      await Location.hasServicesEnabledAsync();
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      getGPS();
+    }, 1500);
 
-    if (!servicesEnabled) {
-      setMessage(
-        "กรุณาเปิด Location Services ในการตั้งค่าอุปกรณ์"
-      );
-      return;
-    }
+    return () => clearTimeout(timer);
+  }, [getGPS]);
 
-    // 2. ขอ Permission
-    const permission =
-      await Location.requestForegroundPermissionsAsync();
+  /* =====================================================
+     WEBVIEW MESSAGE
+     ===================================================== */
 
-    if (!permission.granted) {
-      setMessage(
-        "ไม่ได้รับอนุญาต GPS กรุณาเปิดสิทธิ์ Location ให้แอป"
-      );
-      return;
-    }
-
-    let location: Location.LocationObject | null = null;
-
-    // 3. ลองอ่านตำแหน่งล่าสุดที่อุปกรณ์เคยบันทึก
-    try {
-      location = await Location.getLastKnownPositionAsync({
-        maxAge: 5 * 60 * 1000,
-        requiredAccuracy: 1000,
-      });
-    } catch (error) {
-      console.warn("Last known GPS unavailable:", error);
-    }
-
-    // 4. ถ้าไม่มีตำแหน่งล่าสุด ให้ขอตำแหน่งปัจจุบัน
-    if (!location) {
-      try {
-        setMessage("กำลังค้นหาตำแหน่งปัจจุบัน...");
-
-        location = await Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.Balanced,
-        });
-      } catch (error) {
-        console.warn("Current GPS unavailable:", error);
-      }
-    }
-
-    // 5. ถ้ายังไม่ได้ ลองรับตำแหน่งผ่าน GPS Watch
-    if (!location) {
-      setMessage("กำลังรอสัญญาณ GPS...");
-
-      location = await new Promise<Location.LocationObject | null>(
-        (resolve) => {
-          let subscription:
-            Location.LocationSubscription | null = null;
-
-          let finished = false;
-
-          const timeout = setTimeout(() => {
-            finished = true;
-            subscription?.remove();
-            resolve(null);
-          }, 15000);
-
-          Location.watchPositionAsync(
-            {
-              accuracy: Location.Accuracy.Balanced,
-              timeInterval: 1000,
-              distanceInterval: 0,
-            },
-            (newLocation) => {
-              if (finished) return;
-
-              finished = true;
-              clearTimeout(timeout);
-              subscription?.remove();
-
-              resolve(newLocation);
-            }
-          )
-            .then((sub) => {
-              subscription = sub;
-
-              // กรณีหมดเวลาก่อน subscription สร้างเสร็จ
-              if (finished) {
-                sub.remove();
-              }
-            })
-            .catch((error) => {
-              if (finished) return;
-
-              finished = true;
-              clearTimeout(timeout);
-
-              subscription?.remove();
-
-              console.warn("GPS Watch error:", error);
-
-              resolve(null);
-            });
-        }
-      );
-    }
-
-    // 6. ถ้ายังไม่ได้พิกัด
-    if (!location) {
-      setMessage(
-        "รับ GPS ไม่สำเร็จ กรุณาตั้ง Location ใน Emulator แล้วลองอีกครั้ง"
-      );
-      return;
-    }
-
-    // 7. นำพิกัดมาใช้งาน
-    const p: GPSPosition = {
-      latitude: location.coords.latitude,
-      longitude: location.coords.longitude,
-    };
-
-    setPosition(p);
-
-    // ส่งตำแหน่งไปแสดงบนแผนที่
-    if (mapReadyRef.current) {
-      sendGPS(p);
-    }
-
-    setMessage("รับตำแหน่ง GPS สำเร็จ");
-
-    console.log("[GPS] Position received:", p);
-
-  } catch (error) {
-    console.error("[GPS] Error:", error);
-
-    const detail =
-      error instanceof Error
-        ? error.message
-        : String(error);
-
-    setMessage(`อ่าน GPS ไม่สำเร็จ: ${detail}`);
-
-  } finally {
-    setLoadingGPS(false);
-  }
-}
-
-
-useEffect(() => {
-  const timer = setTimeout(() => {
-    getGPS();
-  }, 1500);
-
-  return () => clearTimeout(timer);
-}, []);
-
-
-  // รับข้อความจาก WebView
   function handleWebViewMessage(event: WebViewMessageEvent) {
     const data = event.nativeEvent.data;
 
     if (data === "MAP_READY") {
       mapReadyRef.current = true;
+
       setMapLoaded(true);
 
-      if (position) {
-        sendGPS(position);
+      if (positionRef.current) {
+        sendGPS(positionRef.current);
       }
 
       loadAccidents();
@@ -805,12 +855,16 @@ useEffect(() => {
       if (parsed.type === "REPORTED_ACCIDENTS_RENDERED") {
         setReportedAccidentCount(parsed.count);
       }
+
     } catch {
-      // ข้ามข้อความที่ไม่ใช่ JSON
+      // Ignore non-JSON messages
     }
   }
 
-  // ค้นหาสถานที่ผ่าน Flask Proxy
+  /* =====================================================
+     SEARCH PLACES
+     ===================================================== */
+
   async function searchPlaces() {
     const text = query.trim();
 
@@ -821,6 +875,7 @@ useEffect(() => {
     }
 
     Keyboard.dismiss();
+
     setSearching(true);
     setMessage("กำลังค้นหาสถานที่...");
     setResults([]);
@@ -858,9 +913,10 @@ useEffect(() => {
         });
 
         if (!response.ok) {
-          const errorBody = await response.text();
+          const body = await response.text();
+
           throw new Error(
-            `เซิร์ฟเวอร์ค้นหาตอบกลับ HTTP ${response.status}: ${errorBody.slice(0, 200)}`
+            `HTTP ${response.status}: ${body.slice(0, 200)}`
           );
         }
 
@@ -870,15 +926,17 @@ useEffect(() => {
           throw new Error("ข้อมูลผลการค้นหาไม่ถูกต้อง");
         }
 
-        places = data.map((item: any) => ({
-          place_id: Number(item.place_id),
-          display_name: String(item.display_name),
-          latitude: Number(item.latitude ?? item.lat),
-          longitude: Number(item.longitude ?? item.lon),
-        })).filter((item: SearchResult) =>
-          Number.isFinite(item.latitude) &&
-          Number.isFinite(item.longitude)
-        );
+        places = data
+          .map((item: any) => ({
+            place_id: Number(item.place_id),
+            display_name: String(item.display_name),
+            latitude: Number(item.latitude ?? item.lat),
+            longitude: Number(item.longitude ?? item.lon),
+          }))
+          .filter((item: SearchResult) =>
+            Number.isFinite(item.latitude) &&
+            Number.isFinite(item.longitude)
+          );
 
         searchCache.current[cacheKey] = places;
       }
@@ -886,41 +944,51 @@ useEffect(() => {
       setResults(places);
 
       if (places.length === 0) {
-        setMessage(
-          "ไม่พบสถานที่ ลองพิมพ์ชื่อสถานที่เป็นภาษาอังกฤษหรือเพิ่มชื่อจังหวัด"
-        );
+        setMessage("ไม่พบสถานที่");
       } else {
-        setMessage(`พบ ${places.length} สถานที่ กรุณาเลือกปลายทาง`);
+        setMessage(
+          `พบ ${places.length} สถานที่ กรุณาเลือกปลายทาง`
+        );
       }
-    } catch (error) {
-      console.error("Place search error:", error);
 
-      const detail =
-        error instanceof Error ? error.message : String(error);
+    } catch (error) {
+      console.error("[Place Search] Error:", error);
 
       setMessage(
-        `ค้นหาไม่สำเร็จ: ${detail} กรุณาตรวจสอบ Backend และอินเทอร์เน็ต`
+        `ค้นหาไม่สำเร็จ: ${
+          error instanceof Error ? error.message : String(error)
+        }`
       );
+
     } finally {
       setSearching(false);
     }
   }
 
-  // คำนวณเส้นทาง
+  /* =====================================================
+     BUILD ROUTE
+     ===================================================== */
+
   async function buildRoute(destination: SearchResult) {
-    if (!position) {
+    if (!positionRef.current) {
       setMessage("ยังไม่มีตำแหน่งต้นทาง กรุณาอัปเดต GPS ก่อน");
       return;
     }
 
     setRouting(true);
+
     setMessage("");
     setRouteInfo(null);
     setSelected(destination);
 
     try {
-      const start = `${position.longitude},${position.latitude}`;
-      const end = `${destination.longitude},${destination.latitude}`;
+      const currentPosition = positionRef.current;
+
+      const start =
+        `${currentPosition.longitude},${currentPosition.latitude}`;
+
+      const end =
+        `${destination.longitude},${destination.latitude}`;
 
       const url =
         `https://router.project-osrm.org/route/v1/driving/` +
@@ -941,6 +1009,7 @@ useEffect(() => {
       }
 
       const route = data.routes[0];
+
       const coordinates = route.geometry.coordinates as number[][];
 
       const latlngs = coordinates.map(
@@ -959,18 +1028,25 @@ useEffect(() => {
       });
 
       setMessage("คำนวณเส้นทางสำเร็จ");
+
       setResults([]);
+
     } catch (error) {
-      console.error("Route error:", error);
+      console.error("[Route] Error:", error);
 
       setMessage(
         "คำนวณเส้นทางไม่สำเร็จ: " +
         (error instanceof Error ? error.message : String(error))
       );
+
     } finally {
       setRouting(false);
     }
   }
+
+  /* =====================================================
+     CLEAR SEARCH
+     ===================================================== */
 
   function clearSearch() {
     setQuery("");
@@ -978,6 +1054,7 @@ useEffect(() => {
     setSelected(null);
     setRouteInfo(null);
     setMessage("");
+
     sendToMap("if (window.clearRoute) window.clearRoute()");
   }
 
@@ -1001,6 +1078,10 @@ useEffect(() => {
       ? `${hours} ชม. ${remaining} นาที`
       : `${hours} ชม.`;
   }
+
+  /* =====================================================
+     UI
+     ===================================================== */
 
   return (
     <SafeAreaView style={styles.container}>
@@ -1057,6 +1138,7 @@ useEffect(() => {
                 <Text style={styles.resultName}>
                   {item.display_name}
                 </Text>
+
                 <Text style={styles.resultAction}>
                   แตะเพื่อแสดงเส้นทางรถยนต์
                 </Text>
@@ -1076,6 +1158,7 @@ useEffect(() => {
       {routeInfo && selected && (
         <View style={styles.routeCard}>
           <Text style={styles.sectionTitle}>เส้นทางไปยัง</Text>
+
           <Text>{selected.display_name}</Text>
 
           <View style={styles.routeStats}>
@@ -1083,6 +1166,7 @@ useEffect(() => {
               <Text style={styles.statValue}>
                 {formatDistance(routeInfo.distance)}
               </Text>
+
               <Text style={styles.statLabel}>ระยะทาง</Text>
             </View>
 
@@ -1090,6 +1174,7 @@ useEffect(() => {
               <Text style={styles.statValue}>
                 {formatDuration(routeInfo.duration)}
               </Text>
+
               <Text style={styles.statLabel}>เวลาโดยประมาณ</Text>
             </View>
           </View>
@@ -1135,7 +1220,6 @@ useEffect(() => {
         )}
       </View>
 
-      {/* แผงข้อมูลอุบัติเหตุย้อนหลัง */}
       <View style={styles.accidentPanel}>
         <View style={styles.accidentInfo}>
           <Text style={styles.accidentTitle}>
@@ -1166,7 +1250,6 @@ useEffect(() => {
         </Pressable>
       </View>
 
-      {/* แผงรายงานอุบัติเหตุจากผู้ใช้ */}
       <View style={styles.reportedPanel}>
         <View style={styles.reportedInfo}>
           <Text style={styles.reportedTitle}>
@@ -1228,11 +1311,16 @@ useEffect(() => {
   );
 }
 
+/* =====================================================
+   STYLES
+   ===================================================== */
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#FFFDF9",
   },
+
   title: {
     fontSize: 22,
     fontWeight: "800",
@@ -1242,12 +1330,14 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     letterSpacing: 0.3,
   },
+
   searchRow: {
     flexDirection: "row",
     gap: 8,
     marginHorizontal: 14,
     marginBottom: 8,
   },
+
   input: {
     flex: 1,
     minWidth: 0,
@@ -1260,6 +1350,7 @@ const styles = StyleSheet.create({
     color: "#212121",
     backgroundColor: "#FFFBF5",
   },
+
   searchButton: {
     backgroundColor: "#FF3D00",
     paddingHorizontal: 18,
@@ -1267,21 +1358,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderRadius: 12,
     minWidth: 78,
-    shadowColor: "#FF3D00",
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.25,
-    shadowRadius: 5,
     elevation: 3,
   },
+
   disabledButton: {
     opacity: 0.6,
   },
+
   buttonText: {
     color: "#FFFFFF",
     fontWeight: "bold",
     fontSize: 14,
     textAlign: "center",
   },
+
   message: {
     color: "#D32F2F",
     backgroundColor: "#FFEBEE",
@@ -1294,6 +1384,7 @@ const styles = StyleSheet.create({
     fontWeight: "500",
     overflow: "hidden",
   },
+
   resultsBox: {
     maxHeight: 190,
     marginHorizontal: 14,
@@ -1303,12 +1394,9 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 10,
     backgroundColor: "#FFFFFF",
-    shadowColor: "#FF6F00",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
     elevation: 4,
   },
+
   sectionTitle: {
     fontWeight: "700",
     fontSize: 14,
@@ -1316,26 +1404,31 @@ const styles = StyleSheet.create({
     marginBottom: 6,
     paddingHorizontal: 4,
   },
+
   resultsList: {
     flexGrow: 0,
   },
+
   resultItem: {
     paddingVertical: 10,
     paddingHorizontal: 4,
     borderTopWidth: 1,
     borderTopColor: "#FFF3E0",
   },
+
   resultName: {
     color: "#212121",
     fontSize: 14,
     fontWeight: "500",
   },
+
   resultAction: {
     color: "#F57C00",
     fontSize: 12,
     fontWeight: "700",
     marginTop: 4,
   },
+
   loadingRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -1343,6 +1436,7 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 8,
   },
+
   routeCard: {
     marginHorizontal: 14,
     marginBottom: 10,
@@ -1352,31 +1446,32 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#FFE0B2",
     gap: 6,
-    shadowColor: "#FF6F00",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
     elevation: 3,
   },
+
   routeStats: {
     flexDirection: "row",
     gap: 32,
     marginTop: 4,
   },
+
   statValue: {
     fontSize: 18,
     fontWeight: "800",
     color: "#E65100",
   },
+
   statLabel: {
     color: "#78909C",
     fontSize: 12,
     fontWeight: "500",
   },
+
   disclaimer: {
     fontSize: 11,
     color: "#90A4AE",
   },
+
   clearButton: {
     alignSelf: "flex-start",
     backgroundColor: "#FFF3E0",
@@ -1385,6 +1480,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginTop: 4,
   },
+
   mapContainer: {
     flex: 1,
     minHeight: 180,
@@ -1397,9 +1493,11 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     backgroundColor: "#FFFBF5",
   },
+
   map: {
     flex: 1,
   },
+
   mapLoading: {
     ...StyleSheet.absoluteFillObject,
     alignItems: "center",
@@ -1407,6 +1505,7 @@ const styles = StyleSheet.create({
     gap: 8,
     backgroundColor: "#FFFBF5",
   },
+
   accidentPanel: {
     flexDirection: "row",
     alignItems: "center",
@@ -1421,19 +1520,23 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#FFCDD2",
   },
+
   accidentInfo: {
     flex: 1,
   },
+
   accidentTitle: {
     fontSize: 13,
     fontWeight: "700",
     color: "#C62828",
   },
+
   accidentStatus: {
     fontSize: 11,
     color: "#616161",
     marginTop: 2,
   },
+
   reloadButton: {
     backgroundColor: "#D32F2F",
     minWidth: 84,
@@ -1443,6 +1546,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+
   reportedPanel: {
     flexDirection: "row",
     alignItems: "center",
@@ -1457,19 +1561,23 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#FFE082",
   },
+
   reportedInfo: {
     flex: 1,
   },
+
   reportedTitle: {
     fontSize: 13,
     fontWeight: "700",
     color: "#E65100",
   },
+
   reportedStatus: {
     fontSize: 11,
     color: "#616161",
     marginTop: 2,
   },
+
   reportedReloadButton: {
     backgroundColor: "#F57C00",
     minWidth: 100,
@@ -1479,18 +1587,21 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+
   attribution: {
     fontSize: 10,
     textAlign: "right",
     color: "#78909C",
     paddingHorizontal: 16,
   },
+
   coordinates: {
     fontSize: 11,
     color: "#78909C",
     textAlign: "center",
     paddingTop: 4,
   },
+
   gpsButton: {
     backgroundColor: "#FF3D00",
     paddingVertical: 14,
@@ -1498,10 +1609,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginHorizontal: 14,
     marginVertical: 10,
-    shadowColor: "#FF3D00",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
     elevation: 4,
   },
 });
