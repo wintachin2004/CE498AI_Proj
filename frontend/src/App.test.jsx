@@ -26,7 +26,7 @@ test('เข้าสู่ระบบแล้วไปหน้า Dashboard 
     screen.getByRole('heading', { name: 'แดชบอร์ดผู้ดูแลระบบ' })
   ).toBeInTheDocument()
 
-  await user.click(screen.getByRole('button', { name: 'ออกจากระบบ' }))
+  await user.click(screen.getAllByRole('button', { name: 'ออกจากระบบ' })[0])
 
   expect(
     screen.getByRole('button', { name: 'เข้าสู่ระบบแอดมิน' })
