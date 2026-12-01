@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Dashboard from "./Dashboard";
 import { mockReports } from "../data/mockReports";
+import LiveMap from "./LiveMap";
 
 const MENU = [
   { key: "dashboard", label: "ตรวจสอบรายงาน" },
@@ -107,6 +108,8 @@ export default function AdminLayout({ onLogout = () => {} }) {
  
         {page === "dashboard" ? (
           <Dashboard onLogout={onLogout} />
+        ) : page === "live-map" ? (
+          <LiveMap />
         ) : (
           <ComingSoon title={current.label} />
         )}
