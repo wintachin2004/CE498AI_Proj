@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Dashboard from "./Dashboard";
+import { mockReports } from "../data/mockReports";
 
 const MENU = [
   { key: "dashboard", label: "ตรวจสอบรายงาน" },
@@ -11,6 +12,7 @@ const MENU = [
 ];
 
 function Sidebar({ active, onSelect, onLogout, open, onClose }) {
+   const pendingCount = mockReports.filter((r) => r.status === "pending").length;
   return (
     <>
       {open && (
@@ -45,6 +47,11 @@ function Sidebar({ active, onSelect, onLogout, open, onClose }) {
                 }`}
               >
                 {item.label}
+                {item.key === "dashboard" && pendingCount > 0 && (
+                  <span className="ml-2 rounded-full bg-red-500 px-2 py-0.5 text-xs text-white">
+                    {pendingCount}
+                 </span>
+                )}
               </button>
             );
           })}
@@ -79,7 +86,7 @@ export default function AdminLayout({ onLogout = () => {} }) {
   const [open, setOpen] = useState(false);
  
   const current = MENU.find((m) => m.key === page);
- 
+
   return (
     <div className="flex min-h-screen bg-gray-100">
       <Sidebar
