@@ -1,0 +1,37 @@
+export const historicalSample = {
+  isSample: true,
+  injured: 12860,
+  deaths: 1120,
+  provinceCount: 77,
+  byHour: [
+    310, 240, 210, 190, 230, 340, 620, 900, 950, 760, 640, 620,
+    700, 650, 640, 720, 830, 1000, 1050, 880, 700, 560, 450, 380,
+  ].map((value, h) => ({ label: String(h).padStart(2, '0'), value })),
+  byWeekday: [
+    { label: 'อา.', value: 2100 },
+    { label: 'จ.', value: 1950 },
+    { label: 'อ.', value: 1900 },
+    { label: 'พ.', value: 1980 },
+    { label: 'พฤ.', value: 2050 },
+    { label: 'ศ.', value: 2330 },
+    { label: 'ส.', value: 2260 },
+  ],
+  byWeather: [
+    { name: 'แจ่มใส', value: 11200, color: '#f59e0b' },
+    { name: 'ฝนตก', value: 2300, color: '#0ea5e9' },
+    { name: 'มืดครึ้ม', value: 680, color: '#64748b' },
+    { name: 'หมอก/ควัน/ฝุ่น', value: 390, color: '#a78bfa' },
+  ],
+  topProvinces: [
+    { name: 'กรุงเทพมหานคร', value: 1480 },
+    { name: 'นครราชสีมา', value: 820 },
+    { name: 'ชลบุรี', value: 790 },
+    { name: 'เชียงใหม่', value: 640 },
+    { name: 'ขอนแก่น', value: 610 },
+    { name: 'สมุทรปราการ', value: 560 },
+    { name: 'นครศรีธรรมราช', value: 540 },
+    { name: 'อุบลราชธานี', value: 520 },
+    { name: 'ปทุมธานี', value: 500 },
+    { name: 'สงขลา', value: 480 },
+  ],
+}
