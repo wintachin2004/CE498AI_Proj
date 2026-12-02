@@ -6,15 +6,20 @@ import { findDuplicateIds } from '../utils/duplicates'
 const nowText = () => new Date().toLocaleString('sv-SE').slice(0, 16)
 const ADMIN_NAME = 'SARA ADMIN'
 
-export default function Dashboard({ initialReports = mockReports }) {
-  const [reports, setReports] = useState(initialReports)
+export default function Dashboard({ 
+  initialReports = mockReports,
+  reports: controlledReports,
+  setReports: setControlledReports,
+}) {
+  const [internalReports, setInternalReports] = useState(initialReports)
+  const reports = controlledReports ?? internalReports                    
+  const setReports = setControlledReports ?? setInternalReports   
   const [filter, setFilter] = useState('all')
   const [selectedId, setSelectedId] = useState(null)
   const [editingId, setEditingId] = useState(null)
   const [form, setForm] = useState({ name: '', location_name: '', description: '' })
 
   const selectedReport = reports.find((r) => r.id === selectedId)
-
   const visible = [
     ...(filter === 'all' ? reports : reports.filter((r) => r.status === filter)),
   ].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`))
