@@ -1,5 +1,5 @@
 export const SEVERITY = {
-  high: { label: 'มาก', color: '#dc2626' },
+  high: { label: 'รุนแรง', color: '#dc2626' },
   medium: { label: 'ปานกลาง', color: '#f59e0b' },
   low: { label: 'เล็กน้อย', color: '#16a34a' },
 }

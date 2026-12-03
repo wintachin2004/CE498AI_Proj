@@ -1,6 +1,8 @@
 import { useState } from "react";
 import Dashboard from "./Dashboard";
 import { mockReports } from "../data/mockReports";
+import LiveMap from "./LiveMap";
+import Stats from "./Stats";
 
 const MENU = [
   { key: "dashboard", label: "ตรวจสอบรายงาน" },
@@ -11,8 +13,8 @@ const MENU = [
   { key: "analytics", label: "AI Analytics" },
 ];
 
-function Sidebar({ active, onSelect, onLogout, open, onClose }) {
-   const pendingCount = mockReports.filter((r) => r.status === "pending").length;
+function Sidebar({ active, onSelect, onLogout, open, onClose, reports }) {
+   const pendingCount = reports.filter((r) => r.status === "pending").length;
   return (
     <>
       {open && (
@@ -23,7 +25,7 @@ function Sidebar({ active, onSelect, onLogout, open, onClose }) {
       )}
  
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-[#0f2742] text-white transition-transform md:static md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-[#122c4d] text-white transition-transform md:static md:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -42,7 +44,7 @@ function Sidebar({ active, onSelect, onLogout, open, onClose }) {
                 aria-current={isActive ? "page" : undefined}
                 className={`w-full rounded-lg px-3 py-2.5 text-left text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
                   isActive
-                    ? "bg-white font-semibold text-[#0f2742]"
+                    ? "bg-white font-semibold text-[#0f233b]"
                     : "text-white/80 hover:bg-white/10"
                 }`}
               >
@@ -84,6 +86,7 @@ function ComingSoon({ title }) {
 export default function AdminLayout({ onLogout = () => {} }) {
   const [page, setPage] = useState("dashboard");
   const [open, setOpen] = useState(false);
+  const [reports, setReports] = useState(mockReports);
  
   const current = MENU.find((m) => m.key === page);
 
@@ -95,6 +98,7 @@ export default function AdminLayout({ onLogout = () => {} }) {
         onLogout={onLogout}
         open={open}
         onClose={() => setOpen(false)}
+        reports={reports}
       />
  
       <main className="flex-1 p-4 md:p-8">
@@ -106,7 +110,15 @@ export default function AdminLayout({ onLogout = () => {} }) {
         </button>
  
         {page === "dashboard" ? (
-          <Dashboard onLogout={onLogout} />
+          <Dashboard
+            onLogout={onLogout}
+            reports={reports}
+            setReports={setReports}
+          />
+        ) : page === "live-map" ? (
+          <LiveMap reports={reports} />
+        ) : page === "stats" ? (
+          <Stats reports={reports} />
         ) : (
           <ComingSoon title={current.label} />
         )}
