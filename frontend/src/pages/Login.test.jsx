@@ -27,8 +27,20 @@ test('เรียก onLogin เมื่อกรอกครบ', async () =>
   render(<Login onLogin={onLogin} />)
 
   await user.type(screen.getByLabelText('อีเมล'), 'admin@test.com')
-  await user.type(screen.getByLabelText('รหัสผ่าน'), '1234')
+  await user.type(screen.getByLabelText('รหัสผ่าน'), 'password1234')
   await user.click(screen.getByRole('button', { name: 'เข้าสู่ระบบ' }))
 
-  expect(onLogin).toHaveBeenCalledWith({ email: 'admin@test.com', password: '1234' })
+  expect(onLogin).toHaveBeenCalledWith({ email: 'admin@test.com', password: 'password1234' })
+})
+
+test('แจ้งจำนวนครั้งที่เหลือเมื่อล็อกอินผิด', async () => {
+  const user = userEvent.setup()
+  const onLogin = vi.fn().mockResolvedValue(false)
+  render(<Login onLogin={onLogin} />)
+
+  await user.type(screen.getByLabelText('อีเมล'), 'admin@test.com')
+  await user.type(screen.getByLabelText('รหัสผ่าน'), 'wrongpass123')
+  await user.click(screen.getByRole('button', { name: 'เข้าสู่ระบบ' }))
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('เหลือโอกาสลองอีก 2 ครั้ง')
 })

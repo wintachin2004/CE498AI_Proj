@@ -19,7 +19,7 @@ test('เข้าสู่ระบบแล้วไปหน้า Dashboard 
 
   await user.click(screen.getByRole('button', { name: 'เข้าสู่ระบบแอดมิน' }))
   await user.type(screen.getByLabelText('อีเมล'), 'admin@test.com')
-  await user.type(screen.getByLabelText('รหัสผ่าน'), '1234')
+  await user.type(screen.getByLabelText('รหัสผ่าน'), 'password1234')
   await user.click(screen.getByRole('button', { name: 'เข้าสู่ระบบ' }))
 
   expect(
