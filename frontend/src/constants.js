@@ -14,4 +14,6 @@ export const EVENT_TYPES = {
   accident: 'อุบัติเหตุ',
   flood: 'น้ำท่วม',
   road_closed: 'ถนนปิด/ชำรุด',
+  fallen_tree: 'ต้นไม้ล้มขวางทาง',
+  other: 'อื่น ๆ',
 }

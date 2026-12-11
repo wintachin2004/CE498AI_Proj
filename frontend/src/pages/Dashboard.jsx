@@ -85,8 +85,8 @@ export default function Dashboard({
             ))}
           </div>
 
-          <table className="w-full text-left">
-            <thead className="bg-slate-100 text-sm">
+          <table className="w-full min-w-[900px] border-collapse text-left">
+            <thead className="border-b border-slate-200 bg-slate-100 text-sm">
               <tr>
                 <th className="p-3">ชื่อเหตุ</th>
                 <th className="p-3">วันที่</th>
@@ -105,7 +105,7 @@ export default function Dashboard({
               <tr
               key={r.id}
               onClick={() => setSelectedId((prev) => (prev === r.id ? null : r.id))}
-              className="border-t cursor-pointer hover:bg-slate-50"
+              className="border-t border-slate-200 cursor-pointer hover:bg-slate-50"
               >
                 <td className="p-3">
                   {r.name}

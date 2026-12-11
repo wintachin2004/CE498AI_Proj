@@ -44,3 +44,16 @@ test('แจ้งจำนวนครั้งที่เหลือเม�
 
   expect(await screen.findByRole('alert')).toHaveTextContent('เหลือโอกาสลองอีก 2 ครั้ง')
 })
+
+test('แจ้งเตือนเมื่อรหัสผ่านสั้นกว่า 8 ตัว', async () => {
+  const user = userEvent.setup()
+  const onLogin = vi.fn()
+  render(<Login onLogin={onLogin} />)
+
+  await user.type(screen.getByLabelText('อีเมล'), 'admin@test.com')
+  await user.type(screen.getByLabelText('รหัสผ่าน'), '1234')
+  await user.click(screen.getByRole('button', { name: 'เข้าสู่ระบบ' }))
+
+  expect(screen.getByRole('alert')).toHaveTextContent('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร')
+  expect(onLogin).not.toHaveBeenCalled()
+})
