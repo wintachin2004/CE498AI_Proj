@@ -1,8 +1,10 @@
 import { useState } from "react";
 import Dashboard from "./Dashboard";
 import { mockReports } from "../data/mockReports";
+import { mockRiskZones } from "../data/mockRiskZones";
 import LiveMap from "./LiveMap";
 import Stats from "./Stats";
+import RiskZones from "./RiskZones";
 
 const MENU = [
   { key: "dashboard", label: "ตรวจสอบรายงาน" },
@@ -14,7 +16,7 @@ const MENU = [
 ];
 
 function Sidebar({ active, onSelect, onLogout, open, onClose, reports }) {
-   const pendingCount = reports.filter((r) => r.status === "pending").length;
+  const pendingCount = reports.filter((r) => r.status === "pending").length;
   return (
     <>
       {open && (
@@ -87,6 +89,7 @@ export default function AdminLayout({ onLogout = () => {} }) {
   const [page, setPage] = useState("dashboard");
   const [open, setOpen] = useState(false);
   const [reports, setReports] = useState(mockReports);
+  const [zones, setZones] = useState(mockRiskZones);
  
   const current = MENU.find((m) => m.key === page);
 
@@ -120,7 +123,11 @@ export default function AdminLayout({ onLogout = () => {} }) {
         ) : page === "stats" ? (
           <Stats reports={reports} />
         ) : (
-          <ComingSoon title={current.label} />
+          page === "hazards" ? (
+            <RiskZones zones={zones} setZones={setZones} />
+          ) : (
+            <ComingSoon title={current.label} />
+          )
         )}
       </main>
     </div>
