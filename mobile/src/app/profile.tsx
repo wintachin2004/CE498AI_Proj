@@ -1,4 +1,3 @@
-
 import { useEffect } from 'react';
 import {
   ActivityIndicator,
@@ -42,17 +41,19 @@ export default function ProfileScreen() {
   if (loading || !user) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#1769AA" />
+        <ActivityIndicator size="large" color="#EA580C" />
       </View>
     );
   }
 
   return (
     <View style={styles.container}>
-      <View style={styles.avatar}>
-        <Text style={styles.avatarText}>
-          {user.name.charAt(0).toUpperCase()}
-        </Text>
+      <View style={styles.avatarRing}>
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>
+            {user.name.charAt(0).toUpperCase()}
+          </Text>
+        </View>
       </View>
 
       <Text style={styles.title}>โปรไฟล์ของฉัน</Text>
@@ -80,7 +81,7 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F4F7FB',
+    backgroundColor: '#FFFBEB',
     alignItems: 'center',
     padding: 24,
     paddingTop: 60,
@@ -89,12 +90,23 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: '#FFFBEB',
+  },
+  avatarRing: {
+    width: 102,
+    height: 102,
+    borderRadius: 51,
+    backgroundColor: '#FEF08A',
+    borderWidth: 3,
+    borderColor: '#F97316',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   avatar: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
-    backgroundColor: '#1769AA',
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    backgroundColor: '#EA580C',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -106,7 +118,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 25,
     fontWeight: 'bold',
-    color: '#173B65',
+    color: '#9A3412',
     marginTop: 18,
     marginBottom: 25,
   },
@@ -114,31 +126,45 @@ const styles = StyleSheet.create({
     width: '100%',
     backgroundColor: '#FFFFFF',
     padding: 22,
-    borderRadius: 15,
-    elevation: 3,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderColor: '#FDE047',
+    shadowColor: '#EA580C',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    elevation: 4,
   },
   label: {
     fontSize: 14,
-    color: '#64748B',
+    color: '#D97706',
+    fontWeight: '600',
     marginBottom: 7,
   },
   value: {
     fontSize: 17,
-    color: '#173B65',
-    fontWeight: '600',
+    color: '#431407',
+    fontWeight: '700',
   },
   divider: {
-    height: 1,
-    backgroundColor: '#E2E8F0',
+    height: 1.5,
+    backgroundColor: '#FEF3C7',
     marginVertical: 18,
   },
   logoutButton: {
     width: '100%',
     backgroundColor: '#DC2626',
     padding: 16,
-    borderRadius: 10,
+    borderRadius: 12,
     alignItems: 'center',
     marginTop: 28,
+    borderWidth: 1,
+    borderColor: '#FCA5A5',
+    shadowColor: '#DC2626',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    elevation: 3,
   },
   logoutText: {
     color: '#FFFFFF',
