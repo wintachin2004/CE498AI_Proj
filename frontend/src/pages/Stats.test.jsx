@@ -30,20 +30,20 @@ describe('Stats', () => {
 
   it('นับจำนวนตามระดับความรุนแรงถูกต้อง', () => {
     render(<Stats reports={reports} />)
-    expect(screen.getByTestId('sev-high')).toHaveTextContent('1 รายการ')
+    expect(screen.getByTestId('sev-high')).toHaveTextContent('0 รายการ')
     expect(screen.getByTestId('sev-medium')).toHaveTextContent('2 รายการ')
-    expect(screen.getByTestId('sev-low')).toHaveTextContent('3 รายการ')
+    expect(screen.getByTestId('sev-low')).toHaveTextContent('1 รายการ')
   })
 
   it('จัดอันดับจุดที่มีรายงานมากสุด', () => {
     render(<Stats reports={reports} />)
-    expect(screen.getByText(/1\. แยก A/)).toBeInTheDocument()
-    expect(screen.getByText(/2\. แยก B/)).toBeInTheDocument()
+    expect(screen.getByText(/1\. แยก B/)).toBeInTheDocument()
+    expect(screen.getByText(/2\. แยก A/)).toBeInTheDocument()
   })
 
   it('แสดง % ความพร้อมของข้อมูล (3 จาก 6 = 50%)', () => {
     render(<Stats reports={reports} />)
-    expect(screen.getByText('พร้อมใช้งาน 50%')).toBeInTheDocument()
+    expect(screen.getByText('อนุมัติแล้ว 50%')).toBeInTheDocument()
   })
 
   it('กดกรอง "วันนี้" แล้วข้อมูลเก่าหายไป', async () => {
@@ -58,6 +58,6 @@ describe('Stats', () => {
     render(<Stats />)
     expect(cardText('total')).toHaveTextContent('0')
     expect(cardText('approved')).toHaveTextContent('0')
-    expect(screen.getByText('พร้อมใช้งาน 0%')).toBeInTheDocument()
+    expect(screen.getByText('อนุมัติแล้ว 0%')).toBeInTheDocument()
   })
 })
