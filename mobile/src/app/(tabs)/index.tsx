@@ -1,4 +1,3 @@
-
 import React, {
   useCallback,
   useEffect,
@@ -21,6 +20,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { WebView, WebViewMessageEvent } from "react-native-webview";
 import * as Location from "expo-location";
+import { useRouter } from "expo-router";
 
 type GPSPosition = {
   latitude: number;
@@ -410,7 +410,7 @@ const MAP_HTML = `
       }
 
       routeLayer = L.polyline(latlngs, {
-        color: '#1565C0',
+        color: '#c05715',
         weight: 6,
         opacity: 0.85
       }).addTo(map);
@@ -443,6 +443,7 @@ const MAP_HTML = `
    ===================================================== */
 
 export default function HomeScreen() {
+  const router = useRouter();
   const webViewRef = useRef<WebView>(null);
 
   const lastSearchAt = useRef(0);
@@ -577,7 +578,6 @@ export default function HomeScreen() {
 
       let location: Location.LocationObject | null = null;
 
-      // ลองตำแหน่งล่าสุดก่อน
       try {
         location = await Location.getLastKnownPositionAsync({
           maxAge: 5 * 60 * 1000,
@@ -592,7 +592,6 @@ export default function HomeScreen() {
         console.warn("[GPS] Last known error:", error);
       }
 
-      // ถ้าไม่มีตำแหน่งล่าสุด ให้ขอ GPS ปัจจุบัน
       if (!location) {
         setMessage("กำลังค้นหาตำแหน่งปัจจุบัน...");
 
@@ -621,12 +620,10 @@ export default function HomeScreen() {
         throw new Error("พิกัด GPS ไม่ถูกต้อง");
       }
 
-      // บันทึกพิกัด
       positionRef.current = p;
 
       setPosition(p);
 
-      // ส่งไปยังแผนที่
       if (mapReadyRef.current) {
         sendGPS(p);
       }
@@ -1058,6 +1055,19 @@ export default function HomeScreen() {
     sendToMap("if (window.clearRoute) window.clearRoute()");
   }
 
+  function openAiRouteChat() {
+    router.push({
+      pathname: "/ai-route-chat",
+      params: selected
+        ? {
+            destName: selected.display_name,
+            destLat: String(selected.latitude),
+            destLon: String(selected.longitude),
+          }
+        : {},
+    });
+  }
+
   function formatDistance(meters: number) {
     return meters >= 1000
       ? `${(meters / 1000).toFixed(1)} กม.`
@@ -1150,7 +1160,7 @@ export default function HomeScreen() {
 
       {routing && (
         <View style={styles.loadingRow}>
-          <ActivityIndicator color="#1565C0" />
+          <ActivityIndicator color="#c06515" />
           <Text>กำลังคำนวณเส้นทาง...</Text>
         </View>
       )}
@@ -1218,6 +1228,13 @@ export default function HomeScreen() {
             <Text>กำลังโหลดแผนที่...</Text>
           </View>
         )}
+
+        <Pressable
+          style={styles.floatingAiButton}
+          onPress={openAiRouteChat}
+        >
+          <Text style={styles.floatingAiButtonText}>แชต AI</Text>
+        </Pressable>
       </View>
 
       <View style={styles.accidentPanel}>
@@ -1290,325 +1307,296 @@ export default function HomeScreen() {
           {position.longitude.toFixed(5)}
         </Text>
       )}
-
-      <Pressable
-        style={[
-          styles.gpsButton,
-          loadingGPS && styles.disabledButton,
-        ]}
-        onPress={getGPS}
-        disabled={loadingGPS}
-      >
-        {loadingGPS ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.buttonText}>
-            อัปเดตตำแหน่ง GPS
-          </Text>
-        )}
-      </Pressable>
     </SafeAreaView>
   );
 }
 
-/* =====================================================
-   STYLES
-   ===================================================== */
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FFFDF9",
+    backgroundColor: "#FFFBEB",
+    paddingHorizontal: 12,
+    paddingTop: 8,
   },
-
   title: {
-    fontSize: 22,
-    fontWeight: "800",
-    color: "#D32F2F",
-    marginHorizontal: 14,
-    marginTop: 8,
-    marginBottom: 10,
+    fontSize: 23,
+    fontWeight: "bold",
+    color: "#9A3412",
+    marginBottom: 8,
     letterSpacing: 0.3,
   },
-
   searchRow: {
     flexDirection: "row",
     gap: 8,
-    marginHorizontal: 14,
-    marginBottom: 8,
+    marginBottom: 6,
   },
-
   input: {
     flex: 1,
-    minWidth: 0,
-    height: 46,
+    height: 44,
     borderWidth: 1.5,
-    borderColor: "#FFE0B2",
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    fontSize: 15,
-    color: "#212121",
-    backgroundColor: "#FFFBF5",
+    borderColor: "#FACC15",
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    backgroundColor: "#FFFFFF",
+    color: "#431407",
+    shadowColor: "#EA580C",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    elevation: 2,
   },
-
   searchButton: {
-    backgroundColor: "#FF3D00",
+    backgroundColor: "#EA580C",
     paddingHorizontal: 18,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    borderColor: "#FACC15",
     justifyContent: "center",
     alignItems: "center",
-    borderRadius: 12,
-    minWidth: 78,
+    shadowColor: "#EA580C",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
     elevation: 3,
   },
-
   disabledButton: {
     opacity: 0.6,
   },
-
   buttonText: {
     color: "#FFFFFF",
     fontWeight: "bold",
     fontSize: 14,
-    textAlign: "center",
   },
-
   message: {
-    color: "#D32F2F",
-    backgroundColor: "#FFEBEE",
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    marginHorizontal: 14,
-    marginBottom: 8,
-    fontSize: 13,
-    fontWeight: "500",
-    overflow: "hidden",
-  },
-
-  resultsBox: {
-    maxHeight: 190,
-    marginHorizontal: 14,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: "#FFE0B2",
-    borderRadius: 16,
-    padding: 10,
-    backgroundColor: "#FFFFFF",
-    elevation: 4,
-  },
-
-  sectionTitle: {
-    fontWeight: "700",
-    fontSize: 14,
-    color: "#4E342E",
-    marginBottom: 6,
-    paddingHorizontal: 4,
-  },
-
-  resultsList: {
-    flexGrow: 0,
-  },
-
-  resultItem: {
-    paddingVertical: 10,
-    paddingHorizontal: 4,
-    borderTopWidth: 1,
-    borderTopColor: "#FFF3E0",
-  },
-
-  resultName: {
-    color: "#212121",
-    fontSize: 14,
-    fontWeight: "500",
-  },
-
-  resultAction: {
-    color: "#F57C00",
     fontSize: 12,
-    fontWeight: "700",
-    marginTop: 4,
+    color: "#9A3412",
+    backgroundColor: "#FEF9C3",
+    borderWidth: 1,
+    borderColor: "#FDE047",
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    marginBottom: 6,
   },
-
+  resultsBox: {
+    maxHeight: 160,
+    borderWidth: 1.5,
+    borderColor: "#FACC15",
+    borderRadius: 10,
+    backgroundColor: "#FFFFFF",
+    marginBottom: 8,
+    padding: 8,
+    shadowColor: "#EA580C",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 5,
+    elevation: 2,
+  },
+  sectionTitle: {
+    fontSize: 13,
+    fontWeight: "bold",
+    color: "#9A3412",
+    marginBottom: 4,
+  },
+  resultsList: {
+    maxHeight: 120,
+  },
+  resultItem: {
+    paddingVertical: 7,
+    borderBottomWidth: 1,
+    borderBottomColor: "#FEF08A",
+  },
+  resultName: {
+    fontSize: 13,
+    color: "#431407",
+    fontWeight: "500",
+  },
+  resultAction: {
+    fontSize: 11,
+    color: "#EA580C",
+    fontWeight: "600",
+    marginTop: 2,
+  },
   loadingRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
     gap: 8,
+    marginBottom: 8,
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#FDE047",
+    borderRadius: 8,
     padding: 8,
   },
-
   routeCard: {
-    marginHorizontal: 14,
-    marginBottom: 10,
-    padding: 14,
+    borderWidth: 1.5,
+    borderColor: "#FACC15",
     backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "#FFE0B2",
-    gap: 6,
+    borderRadius: 12,
+    padding: 11,
+    marginBottom: 8,
+    shadowColor: "#EA580C",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
     elevation: 3,
   },
-
   routeStats: {
     flexDirection: "row",
-    gap: 32,
-    marginTop: 4,
+    justifyContent: "space-around",
+    backgroundColor: "#FFFBEB",
+    borderWidth: 1,
+    borderColor: "#FEF08A",
+    borderRadius: 8,
+    paddingVertical: 6,
+    marginVertical: 8,
   },
-
   statValue: {
-    fontSize: 18,
-    fontWeight: "800",
-    color: "#E65100",
+    fontSize: 15,
+    fontWeight: "bold",
+    color: "#DC2626",
+    textAlign: "center",
   },
-
   statLabel: {
-    color: "#78909C",
-    fontSize: 12,
-    fontWeight: "500",
+    fontSize: 11,
+    color: "#9A3412",
+    textAlign: "center",
   },
-
   disclaimer: {
     fontSize: 11,
-    color: "#90A4AE",
+    color: "#78350F",
+    marginBottom: 8,
   },
-
   clearButton: {
-    alignSelf: "flex-start",
-    backgroundColor: "#FFF3E0",
-    paddingVertical: 7,
-    paddingHorizontal: 14,
+    backgroundColor: "#F97316",
+    borderWidth: 1,
+    borderColor: "#FACC15",
+    paddingVertical: 8,
     borderRadius: 8,
-    marginTop: 4,
+    alignItems: "center",
   },
-
   mapContainer: {
     flex: 1,
-    minHeight: 180,
-    marginHorizontal: 14,
-    marginTop: 4,
-    marginBottom: 6,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    borderColor: "#FFE0B2",
+    borderRadius: 12,
     overflow: "hidden",
-    backgroundColor: "#FFFBF5",
+    borderWidth: 2,
+    borderColor: "#FACC15",
+    backgroundColor: "#FFFFFF",
+    position: "relative",
+    marginBottom: 8,
+    shadowColor: "#EA580C",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.12,
+    shadowRadius: 6,
+    elevation: 3,
   },
-
   map: {
     flex: 1,
   },
-
   mapLoading: {
     ...StyleSheet.absoluteFillObject,
-    alignItems: "center",
+    backgroundColor: "rgba(255, 251, 235, 0.88)",
     justifyContent: "center",
+    alignItems: "center",
     gap: 8,
-    backgroundColor: "#FFFBF5",
   },
-
+  floatingAiButton: {
+    position: "absolute",
+    right: 12,
+    bottom: 12,
+    backgroundColor: "#DC2626",
+    borderWidth: 2,
+    borderColor: "#FACC15",
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 24,
+    shadowColor: "#991B1B",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.25,
+    shadowRadius: 5,
+    elevation: 5,
+    zIndex: 10,
+  },
+  floatingAiButtonText: {
+    color: "#FFFFFF",
+    fontWeight: "bold",
+    fontSize: 14,
+  },
   accidentPanel: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: 8,
-    marginHorizontal: 14,
-    marginTop: 6,
-    marginBottom: 4,
-    padding: 10,
-    backgroundColor: "#FFF5F5",
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#FFCDD2",
+    backgroundColor: "#FEF2F2",
+    borderWidth: 1.5,
+    borderColor: "#FCA5A5",
+    borderRadius: 10,
+    padding: 8,
+    marginBottom: 6,
   },
-
   accidentInfo: {
     flex: 1,
+    paddingRight: 8,
   },
-
   accidentTitle: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: "#C62828",
+    fontSize: 12,
+    fontWeight: "bold",
+    color: "#B91C1C",
   },
-
   accidentStatus: {
     fontSize: 11,
-    color: "#616161",
-    marginTop: 2,
+    color: "#7F1D1D",
   },
-
   reloadButton: {
-    backgroundColor: "#D32F2F",
-    minWidth: 84,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
+    backgroundColor: "#DC2626",
+    borderWidth: 1,
+    borderColor: "#FECACA",
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    borderRadius: 8,
   },
-
   reportedPanel: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: 8,
-    marginHorizontal: 14,
-    marginTop: 4,
+    backgroundColor: "#FFF7ED",
+    borderWidth: 1.5,
+    borderColor: "#FDBA74",
+    borderRadius: 10,
+    padding: 8,
     marginBottom: 6,
-    padding: 10,
-    backgroundColor: "#FFF8E1",
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#FFE082",
   },
-
   reportedInfo: {
     flex: 1,
+    paddingRight: 8,
   },
-
   reportedTitle: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: "#E65100",
+    fontSize: 12,
+    fontWeight: "bold",
+    color: "#C2410C",
   },
-
   reportedStatus: {
     fontSize: 11,
-    color: "#616161",
-    marginTop: 2,
+    color: "#7C2D12",
   },
-
   reportedReloadButton: {
-    backgroundColor: "#F57C00",
-    minWidth: 100,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
+    backgroundColor: "#EA580C",
+    borderWidth: 1,
+    borderColor: "#FDE047",
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    borderRadius: 8,
   },
-
   attribution: {
-    fontSize: 10,
-    textAlign: "right",
-    color: "#78909C",
-    paddingHorizontal: 16,
+    fontSize: 11,
+    color: "#9A3412",
+    textAlign: "center",
   },
-
   coordinates: {
     fontSize: 11,
-    color: "#78909C",
+    color: "#7C2D12",
+    fontWeight: "600",
     textAlign: "center",
-    paddingTop: 4,
-  },
-
-  gpsButton: {
-    backgroundColor: "#FF3D00",
-    paddingVertical: 14,
-    borderRadius: 14,
-    alignItems: "center",
-    marginHorizontal: 14,
-    marginVertical: 10,
-    elevation: 4,
+    marginTop: 2,
+    marginBottom: 4,
   },
 });

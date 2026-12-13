@@ -46,3 +46,4 @@ __pycache__/
 
 # Dependencies
 node_modules/
+frontend/.expo/
