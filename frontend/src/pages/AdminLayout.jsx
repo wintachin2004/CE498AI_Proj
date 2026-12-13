@@ -5,6 +5,8 @@ import { mockRiskZones } from "../data/mockRiskZones";
 import LiveMap from "./LiveMap";
 import Stats from "./Stats";
 import RiskZones from "./RiskZones";
+import UserManagement from './UserManagement'
+
 
 const MENU = [
   { key: "dashboard", label: "ตรวจสอบรายงาน" },
@@ -122,12 +124,12 @@ export default function AdminLayout({ onLogout = () => {} }) {
           <LiveMap reports={reports} />
         ) : page === "stats" ? (
           <Stats reports={reports} />
+        ) : page === "hazards" ? (
+          <RiskZones zones={zones} setZones={setZones} />
+        ) : page === "users" ? (
+          <UserManagement />
         ) : (
-          page === "hazards" ? (
-            <RiskZones zones={zones} setZones={setZones} />
-          ) : (
-            <ComingSoon title={current.label} />
-          )
+          <ComingSoon title={current.label} />
         )}
       </main>
     </div>

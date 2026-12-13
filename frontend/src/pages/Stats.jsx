@@ -19,17 +19,19 @@ const SEVERITY_META = [
 ]
 
 const STATUS_META = [
-    { key: 'pending', label: 'รออนุมัติ', color: '#d97706' },
+    { key: 'pending', label: 'รออนุมัติ', color: '#0284C7' },
     { key: 'approved', label: 'อนุมัติแล้ว', color: '#059669' },
     { key: 'rejected', label: 'ปฏิเสธ', color: '#e11d48' },
 ]
 
 const TYPE_META = [
-    { key: 'accident', label: 'อุบัติเหตุ', color: '#e11d48' },    
-    { key: 'flood', label: 'น้ำท่วม', color: '#0ea5e9' },
-    { key: 'road_closed', label: 'ถนนปิด', color: '#f59e0b' },
-    { key: 'fallen_tree', label: 'ต้นไม้ล้มขวางทาง', color: '#16a34a' },
-    { key: 'other', label: 'อื่น ๆ', color: '#64748b' },
+  { key: 'รถชนรถ', label: 'รถชนรถ', color: '#2563EB' },
+  { key: 'รถชนคน', label: 'รถชนคน', color: '#D946EF' },
+  { key: 'รถจักรยานยนต์', label: 'รถจักรยานยนต์', color: '#7c3aed' },
+  { key: 'รถพลิกคว่ำ', label: 'รถพลิกคว่ำ', color: '#831843' },
+  { key: 'น้ำท่วม', label: 'น้ำท่วม', color: '#0ea5e9' },
+  { key: 'เส้นทางถูกปิดกั้น', label: 'เส้นทางถูกปิดกั้น', color: '#f59e0b' },
+  { key: 'อื่น ๆ', label: 'อื่น ๆ', color: '#64748b' },
 ]
 
 const WEEKDAYS = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.']
@@ -138,7 +140,7 @@ const dailyData = buildDailySeries(approvedReports, range)
 
     const cards = [
         { id: 'total', label: 'รายงานทั้งหมด', value: totalCount, color: 'text-slate-900' },
-        { id: 'pending', label: 'รออนุมัติ', value: pendingCount, color: 'text-amber-600' },
+        { id: 'pending', label: 'รออนุมัติ', value: pendingCount, color: 'text-blue-600' },
         { id: 'approved', label: 'อนุมัติแล้ว', value: approvedCount, color: 'text-emerald-600' },
         { id: 'rejected', label: 'ปฏิเสธ', value: rejectedCount, color: 'text-rose-600' },
     ]
@@ -182,10 +184,10 @@ const dailyData = buildDailySeries(approvedReports, range)
                         <Empty />
                     ) : (
                         <>
-                            <div className="h-48">
+                            <div className="h-45">
                                 <ResponsiveContainer width="100%" height="100%">
                                     <PieChart>
-                                        <Pie data={severityData} dataKey="value" nameKey="name" innerRadius={45} outerRadius={75}>
+                                        <Pie data={severityData} dataKey="value" nameKey="name" innerRadius={65} outerRadius={90}>
                                             {severityData.map((s) => (
                                                 <Cell key={s.key} fill={s.color} />
                                             ))}
@@ -212,7 +214,7 @@ const dailyData = buildDailySeries(approvedReports, range)
                     {totalCount === 0 ? (
                         <Empty />
                     ) : (
-                        <div className="h-64">
+                        <div className="h-70">
                             <ResponsiveContainer width="100%" height="100%">
                                 <BarChart data={statusData}>
                                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -235,10 +237,10 @@ const dailyData = buildDailySeries(approvedReports, range)
                     <Empty />
                 ) : (
                     <div className="grid grid-cols-1 items-center gap-4 md:grid-cols-2">
-                        <div className="h-48">
+                        <div className="h-40">
                             <ResponsiveContainer width="100%" height="100%">
                                 <PieChart>
-                                    <Pie data={typeData} dataKey="value" nameKey="name" innerRadius={45} outerRadius={75}>
+                                    <Pie data={typeData} dataKey="value" nameKey="name" innerRadius={47} outerRadius={80}>
                                         {typeData.map((t) => (
                                             <Cell key={t.key} fill={t.color} />
                                         ))}

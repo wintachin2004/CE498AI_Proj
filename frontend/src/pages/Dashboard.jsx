@@ -13,16 +13,18 @@ export default function Dashboard({
 }) {
   const [internalReports, setInternalReports] = useState(initialReports)
   const reports = controlledReports ?? internalReports                    
-  const setReports = setControlledReports ?? setInternalReports   
-  const [filter, setFilter] = useState('all')
+  const setReports = setControlledReports ?? setInternalReports 
+  const [filter, setFilter] = useState('all')  
+  const [typeFilter, setTypeFilter] = useState('all')
   const [selectedId, setSelectedId] = useState(null)
   const [editingId, setEditingId] = useState(null)
   const [form, setForm] = useState({ name: '', location_name: '', description: '' })
 
   const selectedReport = reports.find((r) => r.id === selectedId)
-  const visible = [
-    ...(filter === 'all' ? reports : reports.filter((r) => r.status === filter)),
-  ].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`))
+    const visible = reports
+    .filter((r) => filter === 'all' || r.status === filter)
+    .filter((r) => typeFilter === 'all' || r.type === typeFilter)
+    .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`))
 
   const setStatus = (id, status) => {
     setEditingId(null)
@@ -57,8 +59,8 @@ export default function Dashboard({
 
       <section className="grid grid-cols-3 gap-4 mb-6">
         {Object.entries(REPORT_STATUS).map(([key, label]) => (
-          <div key={key} className="bg-white rounded-xl shadow p-4">
-            <p className="text-sm text-slate-500">{label}</p>
+          <div key={key} className={`bg-white rounded-xl shadow p-4 ${key === 'approved' ? 'text-green-500' : key === 'rejected' ? 'text-red-600' : 'text-blue-500'}`}>
+            <p className="text-sm">{label}</p>
             <p className="text-3xl font-bold">{count(key)}</p>
           </div>
         ))}
@@ -83,6 +85,16 @@ export default function Dashboard({
                 {label}
               </button>
             ))}
+            <select
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+              className="ml-auto rounded-lg border px-3 py-1 text-sm"
+            >
+              <option value="all">ทุกประเภท</option>
+              {['รถชนรถ', 'รถชนคน', 'รถจักรยานยนต์', 'รถพลิกคว่ำ', 'น้ำท่วม', 'เส้นทางถูกปิดกั้น', 'อื่น ๆ'].map((t) => (
+                <option key={t} value={t}>{t}</option>
+              ))}
+            </select>
           </div>
 
           <table className="w-full min-w-[900px] border-collapse text-left">
@@ -118,7 +130,9 @@ export default function Dashboard({
                 <td className="p-3" style={{ color: SEVERITY[r.severity].color }}>
                   {SEVERITY[r.severity].label}
                 </td>
-                <td className="p-3">{REPORT_STATUS[r.status]}</td>
+                <td className={`p-3 font-semibold ${r.status === 'approved' ? 'text-green-600' : r.status === 'rejected' ? 'text-red-700' : 'text-blue-600'}`}>
+                  {REPORT_STATUS[r.status]}
+                </td>
                 <td className="p-3">{r.approved_at || '-'}</td>
                 <td className="p-3">{r.handled_by || '-'}</td>   
                 <td className="p-3 text-xs text-slate-500">{r.lat.toFixed(4)}, {r.lng.toFixed(4)}</td> 
@@ -193,6 +207,18 @@ export default function Dashboard({
               </div>
             ) : (
               <>
+                <p className="text-sm">
+                  <span className="font-semibold">ประเภท:</span>{' '}
+                  {selectedReport.type || '-'}
+                </p>
+                <p className="text-sm">
+                  <span className="font-semibold">ผู้แจ้งเหตุ:</span>{' '}
+                  {selectedReport.reporter_name || '-'}
+                </p>
+                <p className="text-sm">
+                  <span className="font-semibold">อีเมล:</span>{' '}
+                  {selectedReport.reporter_email || '-'}
+                </p>
                 <p className="text-sm">
                   <span className="font-semibold">สถานที่:</span>{' '}
                   {selectedReport.location_name || '-'}
